@@ -474,7 +474,7 @@ export const CheckoutPage: React.FC<{ strings?: CheckoutStrings; locale?: 'en' |
   // was at the moment of payment, kept for the confirmation after the basket
   // is cleared.
   const [summaryOpen, setSummaryOpen] = useState(false);
-  // NORDIC20 applies itself while the store says the sale is live, so the
+  // GODJUL20 applies itself while the store says the sale is live, so the
   // price a buyer saw on the product page and in the basket is the price here
   // without typing anything. Removing it is respected for the visit; any other
   // code typed in replaces it (codes do not stack).
@@ -900,8 +900,8 @@ export const CheckoutPage: React.FC<{ strings?: CheckoutStrings; locale?: 'en' |
     rows: [
       { label: t.subtotal, value: subtotalLabel },
       // One line, straight under the subtotal it comes off: "Discount
-      // applied: NORDIC20  −£11.20" (Mark, 2026-11-11). Hidden when it takes
-      // nothing off, e.g. NORDIC20 with only framed prints in the basket.
+      // applied: GODJUL20  −£11.20" (Mark, 2026-11-11). Hidden when it takes
+      // nothing off, e.g. GODJUL20 with only framed prints in the basket.
       ...(appliedDiscount && discountAmount > 0 ? [{ label: `${sale.applied}: ${appliedDiscount.code}`, value: discountLabel, sale: true }] : []),
       { label: t.shipping, value: shippingLabel },
     ],

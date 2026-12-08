@@ -10,7 +10,7 @@ import type { CurrencyPrices } from '@/lib/pricing';
  * only because the currency is chosen in the browser; the prices themselves
  * come from the catalogue on the server.
  *
- * With `sale`, an unframed price shows the live NORDIC20 saving: the sale
+ * With `sale`, an unframed price shows the live GODJUL20 saving: the sale
  * price, the full price struck through, and "20% off". Only while the store
  * says the sale is on, so a switched-off code never shows a price checkout
  * would not charge.

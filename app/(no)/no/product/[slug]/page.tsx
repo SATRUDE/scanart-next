@@ -31,7 +31,7 @@ import { artistFactsFor } from '@/components/v2/product/artist-facts';
 const t = no.productPage;
 
 // Regenerated at most every ten minutes, so the price in the structured data
-// (and the feed, app/product-feed.xml) follows NORDIC20 being switched on or
+// (and the feed, app/product-feed.xml) follows GODJUL20 being switched on or
 // off in the store without a deploy. The visible price already follows it
 // live (LocalPrice); Google disapproves an offer whose markup disagrees.
 export const revalidate = 600;
@@ -119,7 +119,7 @@ export default async function NorwegianProductPage({
   // Delivery for one unframed print at the Offer's price, for the JSON-LD.
   const shippingRates = await getOfferShippingRates(lowestPricedSize(product));
   // The Offer is the unframed print at its lowest price, at the sale price
-  // while NORDIC20 is on, which is what the page shows. Delivery is judged on
+  // while GODJUL20 is on, which is what the page shows. Delivery is judged on
   // that price, as checkout judges free delivery after the discount.
   const saleOn = await isSaleOn();
   const fullPrice = getLowestProductPrices(product).GBP;

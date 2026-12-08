@@ -144,7 +144,7 @@ export const ProductActions: React.FC<ProductActionsProps> = ({ product, strings
     EUR: (currentPrices.EUR || 0) + framePrices.EUR,
   };
 
-  // NORDIC20 is on unframed prints only: with no frame the button shows what
+  // GODJUL20 is on unframed prints only: with no frame the button shows what
   // checkout will charge, the full price struck through beside it.
   const onSale = saleActive && selectedFrame === 'no-frame';
   const payPrices = onSale ? salePrices(totalPrices) : totalPrices;

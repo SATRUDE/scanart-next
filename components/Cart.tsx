@@ -75,7 +75,7 @@ export const Cart: React.FC<{ deliveryGuide: DeliveryGuide }> = ({ deliveryGuide
   }, [state.isOpen]);
 
   const subtotal = getTotalPriceInCurrency(currency, euroCountry);
-  // NORDIC20, taken off automatically while the store says it is live: 20% of
+  // GODJUL20, taken off automatically while the store says it is live: 20% of
   // the unframed lines, rounded as the server rounds it. Checkout applies the
   // code itself and the server's quote is what is charged.
   const unframedSubtotal = state.items
