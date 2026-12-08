@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isSalePromotionActive } from './sale-promotion';
 
-const active = { valid: true, code: 'NORDIC20', percentage: 20, scope: 'UNFRAMED' };
+const active = { valid: true, code: 'GODJUL20', percentage: 20, scope: 'UNFRAMED' };
 
 describe('public sale eligibility', () => {
   it('shows only the exact live offer that the announcement promises', () => {

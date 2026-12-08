@@ -12,7 +12,7 @@ import { BASE_URL } from '@/lib/site';
 // is false and brand carries the artist. Prerendered at build like the rest
 // of the catalogue (products are baked JSON), so it updates on deploy, and
 // regenerated at most every ten minutes after that so the sale price below
-// follows NORDIC20 being switched on or off in the store without a deploy.
+// follows GODJUL20 being switched on or off in the store without a deploy.
 export const dynamic = 'force-static';
 export const revalidate = 600;
 
@@ -36,12 +36,12 @@ function esc(s: string): string {
 
 export async function GET() {
   const products = await getAllProducts();
-  // While NORDIC20 is on, every item is on sale: the sale is 20% off unframed
+  // While GODJUL20 is on, every item is on sale: the sale is 20% off unframed
   // prints and every item here is the unframed print. Google's sale_price
   // rule: submit the full price as price and the price the landing page and
-  // checkout charge as sale_price, or the item is disapproved. The sale has
-  // no end date, so no sale_price_effective_date (optional, and the sale
-  // price then applies at once). Off, items carry the full price only.
+  // checkout charge as sale_price, or the item is disapproved. The store
+  // ends the sale (24 Dec), so no sale_price_effective_date (optional, and the
+  // sale price then applies at once). Off, items carry the full price only.
   const saleOn = await isSaleOn();
 
   const items = products

@@ -3,7 +3,7 @@
 // this promotion is active, and the server still decides what is charged:
 // the helpers below only show the price the server will charge, so a buyer
 // sees the saving before checkout and never has to type the code.
-export const SALE_CODE = 'NORDIC20';
+export const SALE_CODE = 'GODJUL20';
 export const SALE_PERCENT = 20;
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -41,7 +41,7 @@ export const salePromotionStrings = {
     off: '20% off',
     was: 'Was',
     unframedOnly: 'The 20% off is on unframed prints.',
-    basketLine: '20% off unframed (NORDIC20)',
+    basketLine: '20% off unframed (GODJUL20)',
     applied: 'Discount applied',
   },
   no: {
@@ -54,7 +54,7 @@ export const salePromotionStrings = {
     off: '20 % rabatt',
     was: 'Før',
     unframedOnly: 'De 20 % gjelder trykk uten ramme.',
-    basketLine: '20 % rabatt uten ramme (NORDIC20)',
+    basketLine: '20 % rabatt uten ramme (GODJUL20)',
     applied: 'Rabatt brukt',
   },
 } as const;
@@ -64,7 +64,7 @@ export const salePromotionStrings = {
  * copies of that price: the Merchant Center feed (app/product-feed.xml) and
  * the product pages' Offer JSON-LD and price meta tags. Google disapproves an
  * item whose feed or markup disagrees with the page, and the page shows the
- * sale price whenever the store says NORDIC20 is on (LocalPrice), so these
+ * sale price whenever the store says GODJUL20 is on (LocalPrice), so these
  * follow the same switch. `was` is set only during the sale: the full price
  * the sale price is struck through from. Off, it is the plain full price.
  */

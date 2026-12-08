@@ -10,7 +10,7 @@
 // there. Every other euro country keeps the EUR list.
 //
 // The rule is unchanged: every single-print order keeps at least GBP 10 (EUR
-// 11.70) and 20% of the price ex VAT, and GBP 5 (EUR 5.85) with NORDIC20,
+// 11.70) and 20% of the price ex VAT, and GBP 5 (EUR 5.85) with GODJUL20,
 // after Gelato, the artist's 60%, card fees and VAT. Each figure is the GBP
 // price at 1.17 euro per pound, rounded up to the next 5, then raised in fives
 // until the rule holds in that country, and never above the EUR list. Frames

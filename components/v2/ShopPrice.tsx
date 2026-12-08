@@ -10,7 +10,7 @@ import { SaleAmount } from '@/components/v2/product/LocalPrice';
 /**
  * A print's lowest price wherever the shop lists one (cards, search, the
  * homepage, Inspire, artist and category headers). The lowest price is always
- * the smallest unframed print, so while NORDIC20 is live it shows what checkout
+ * the smallest unframed print, so while GODJUL20 is live it shows what checkout
  * will charge with the full price struck beside it (Mark, 2026-11-11: "add it
  * to all areas where the price is shown"). Off, it is the plain price.
  *
