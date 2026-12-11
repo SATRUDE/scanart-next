@@ -1,130 +1,66 @@
-import { neon } from '@neondatabase/serverless';
+import { randomUUID } from 'node:crypto';
 import type { ArtistApplication } from '@/lib/artist-application';
-import { OFFERING_LABEL } from '@/lib/artist-application';
+import { decisionsConfigured, decisionsFetch, isJson } from '@/lib/decisions-client.mjs';
 
 /**
- * Recording an application in the socialagent store, as a `ScoutedArtist` row
- * at status NEW.
+ * Recording an application in ScanArt Control Centre (the scanart-analytics
+ * Worker, "Decisions"), where Mark answers it. T-0639 phase 5, 11 Dec 2026:
+ * applications moved out of socialagent, so the shop no longer writes
+ * socialagent's Neon "ScoutedArtist" and "ArtistApplication" tables.
  *
- * Mark's call on 2026-08-21: applications should be visible but distinct from
- * Viggo's outbound finds. The distinct VIEW is a socialagent job; what matters
- * here is that the row is shaped so the Talent page can read it beside a
- * scouting find, because the alternative was a second inbox and a second
- * review habit.
+ * One POST to /decisions/api/applications with the shop's own Access service
+ * token (lib/decisions-client.mjs; the Worker admits it on exactly that route
+ * for writing, and it can't read applications back). The app keeps the
+ * submission as sent, with the offering and keepOnFile as real fields, shows
+ * it to Mark on Today, and treats the applicant as already seen by the scouts.
  *
- * TWO ZERO-MIGRATION DECISIONS, both reversible, so this can ship before Mark
- * rules on the schema:
+ * `submissionId` makes a retry safe: the app stores one row per id, so a
+ * second attempt after a timeout never makes a second application.
  *
- * 1. `ScoutedArtist` has NO email column. Email lives on `Outreach`, which only
- *    exists once a conversation starts. So the address goes into `links` as a
- *    labelled entry, which the Talent page already renders. Stan found this and
- *    it is his suggestion.
- * 2. There is no column for what they are asking for, so the offering is
- *    written into `whyFit` as a first line rather than dropped.
- *
- * If Mark adds `contactEmail` and `offering` later, this function is the only
- * place that changes.
- *
- * `status` is a plain String column with a default of NEW, not a Postgres enum,
- * so it is inserted as text. I had written a `::"ScoutedArtistStatus"` cast
- * first, which would have thrown at runtime against a type that does not
- * exist; reading prisma/schema.prisma rather than assuming caught it. WAITING
- * is documented there as "open door, revisit later", which is exactly what the
- * keep-me-on-file box means.
- *
- * Never throws: an applicant has done their part, and our database having a bad
+ * Never throws: an applicant has done their part, and the app having a bad
  * minute must not become an error on their screen or lose the Slack message.
  */
-function databaseUrl(): string | undefined {
-  return process.env.ARTICLES_DATABASE_URL ?? process.env.DATABASE_URL;
+export function applicationBody(a: ArtistApplication, locale: 'en' | 'no', submissionId: string) {
+  return {
+    submissionId,
+    name: a.name,
+    basedIn: a.basedIn,
+    styleNote: a.styleNote,
+    whyFit: a.whyFit,
+    email: a.email,
+    website: a.website ?? null,
+    instagram: a.instagram ?? null,
+    offering: a.offering,
+    keepOnFile: a.keepOnFile,
+    locale,
+  };
 }
 
-export function buildLinks(a: ArtistApplication): string {
-  const links: { label: string; url: string }[] = [];
-  if (a.website) links.push({ label: 'Website', url: a.website });
-  if (a.instagram) links.push({ label: 'Instagram', url: a.instagram });
-  links.push({ label: 'Email', url: `mailto:${a.email}` });
-  return JSON.stringify(links);
-}
+type Env = Record<string, string | undefined>;
 
-export function buildWhyFit(a: ArtistApplication): string {
-  return `Asking for: ${OFFERING_LABEL[a.offering]}\n\n${a.whyFit}`;
-}
-
-const OFFERING_ENUM: Record<ArtistApplication['offering'], 'PRINTS' | 'COMMISSION' | 'UNSURE'> = {
-  Prints: 'PRINTS',
-  Commission: 'COMMISSION',
-  Unsure: 'UNSURE',
-};
-
-/**
- * TWO rows, on purpose, and the compromises above are why.
- *
- * `ScoutedArtist` is the working record: it is what the Talent board triages, so
- * its status moves, notes get added to it and it can be deleted. That makes it a
- * poor archive, and it is lossy besides.
- *
- * `ArtistApplication` is the archive. It holds the submission as sent, with the
- * email, the offering and keepOnFile as real columns, and it is never edited. It
- * also records which candidate row came from it, so socialagent can offer a jump
- * to the board without the archive depending on that row surviving.
- *
- * Each insert is independent: the archive must not be lost because the queue
- * insert failed, or the other way about.
- */
 export async function recordApplication(
   a: ArtistApplication,
   locale: 'en' | 'no' = 'en',
-): Promise<void> {
-  const url = databaseUrl();
-  if (!url) return;
-  const sql = neon(url);
-  const sourceUrl = locale === 'no' ? '/no/artists/apply' : '/artists/apply';
-
-  let scoutedArtistId: string | null = null;
-  try {
-    const rows = (await sql`
-      INSERT INTO "ScoutedArtist"
-        ("id", "name", "basedIn", "styleNote", "whyFit", "links", "sourceUrl", "status", "updatedAt")
-      VALUES (
-        gen_random_uuid()::text,
-        ${a.name},
-        ${a.basedIn},
-        ${a.styleNote},
-        ${buildWhyFit(a)},
-        ${buildLinks(a)},
-        ${sourceUrl},
-        ${a.keepOnFile ? 'WAITING' : 'NEW'},
-        NOW()
-      )
-      RETURNING "id"
-    `) as { id: string }[];
-    scoutedArtistId = rows[0]?.id ?? null;
-  } catch (error) {
-    console.error('[artist-application] could not record the candidate row:', error);
+  { env = process.env as Env, fetchFn = fetch }: { env?: Env; fetchFn?: typeof fetch } = {},
+): Promise<boolean> {
+  if (!decisionsConfigured(env)) {
+    console.error('[artist-application] ScanArt Control Centre is not configured: the application went to Slack only');
+    return false;
   }
-
-  try {
-    await sql`
-      INSERT INTO "ArtistApplication"
-        ("id", "name", "basedIn", "styleNote", "whyFit", "email", "website", "instagram",
-         "offering", "keepOnFile", "locale", "scoutedArtistId")
-      VALUES (
-        gen_random_uuid()::text,
-        ${a.name},
-        ${a.basedIn},
-        ${a.styleNote},
-        ${a.whyFit},
-        ${a.email},
-        ${a.website ?? null},
-        ${a.instagram ?? null},
-        ${OFFERING_ENUM[a.offering]}::"ApplicationOffering",
-        ${a.keepOnFile},
-        ${locale},
-        ${scoutedArtistId}
-      )
-    `;
-  } catch (error) {
-    console.error('[artist-application] could not archive the application:', error);
+  const body = applicationBody(a, locale, randomUUID().replace(/-/g, ''));
+  // Twice at most: once more after a network error or a 5xx, with the same id.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await decisionsFetch('/decisions/api/applications', { method: 'POST', body, env, fetchFn, timeoutMs: 10_000 });
+      if ((res.status === 200 || res.status === 201) && isJson(res)) return true;
+      if (res.status < 500) {
+        // A refused token (Access answers with a redirect) or a refused application: trying again won't help.
+        console.error(`[artist-application] the app did not store the application (${res.status})`);
+        return false;
+      }
+    } catch (error) {
+      if (attempt === 2) console.error('[artist-application] could not reach the app:', error);
+    }
   }
+  return false;
 }
