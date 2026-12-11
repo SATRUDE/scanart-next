@@ -7,7 +7,7 @@ import { isDeliverable } from '@/lib/address';
 // price before the buyer pays.
 //
 // Why it exists: since 2026-08-12 the server charges delivery from the
-// Gelato-swept and hand-set prices in the socialagent store, while the
+// Gelato-swept and hand-set prices in ScanArt Control Centre (socialagent's store until T-0639 phase 6), while the
 // checkout kept showing the old config/shipping.ts table. The payment step
 // refuses any charge that disagrees with the total on screen, so every order
 // outside "UK, unframed, in pounds" was being refused with "Order total
