@@ -67,7 +67,9 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'upload.wikimedia.org' },
       { protocol: 'https', hostname: 'www.munch.no' },
       // The socialagent Blob store: article heroes picked from the generated
-      // mockup gallery are rehosted there as permanent public URLs.
+      // mockup gallery were rehosted there (articles' copies move to the app's
+      // R2 in T-0639 phase 4 and are localised at build; Inspire and older
+      // heroes may still point here).
       { protocol: 'https', hostname: 'm9gwpvkjxnjiqpwb.public.blob.vercel-storage.com' },
     ],
   },

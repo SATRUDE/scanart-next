@@ -44,9 +44,10 @@ function formatCommentTime(comment: PreviewComment): string {
  * Reader comments on a draft preview: under each block, a quiet "Comment"
  * affordance opens a small form (name, remembered in localStorage across
  * visits; comment). Posts through the same-origin app/api/preview-comments
- * proxy — this component never talks to socialagent directly, so the
- * browser never needs the socialagent origin and no CORS setup is needed
- * there. No account, no moderation UI: comments flow back into the studio.
+ * proxy — this component never talks to ScanArt Control Centre directly,
+ * so the browser never needs its origin or the shop's token and no CORS
+ * setup is needed there. No account, no moderation UI: comments are read in
+ * the app (`decisions articles comments`).
  *
  * Renders each block through NotionBlockRenderer one at a time (rather than
  * the whole array at once) so a "Comment" affordance and any existing

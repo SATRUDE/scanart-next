@@ -37,8 +37,9 @@ export interface ArticleBodyProps {
    * a host absent from next.config.ts's images.remotePatterns — true of
    * every published article's image today. The preview page passes 'plain'
    * (a bare <img>, same reasoning NotionBlockRenderer already uses for
-   * in-body images): a draft's hero can live on any host socialagent
-   * happens to serve draft media from, which that allowlist can't promise.
+   * in-body images): a draft's hero can be the shop's own preview-media
+   * proxy or any host an article image is kept on, which that allowlist
+   * can't promise.
    */
   heroImage?: 'optimized' | 'plain';
 }
@@ -90,7 +91,7 @@ export function ArticleBody({
           {/* Full bleed on mobile (out through the page margin), the 1280 frame at 2:1 from tablet. */}
           <div className="relative -mx-margin aspect-[4/5] overflow-hidden bg-image-bg tab:mx-0 tab:aspect-[2/1]">
             {heroImage === 'plain' ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a draft's hero can be on any host socialagent serves preview media from, which next/image would refuse without a matching remotePattern
+              // eslint-disable-next-line @next/next/no-img-element -- a draft's hero can be on any host (or the preview-media proxy), which next/image would refuse without a matching remotePattern
               <img src={image} alt={imageAlt || title} className="h-full w-full object-cover" style={heroPosition(image, 'center top')} />
             ) : (
               // The article's LCP element, so it is preloaded (docs/v2-seo.md).

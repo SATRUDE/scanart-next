@@ -32,8 +32,8 @@ function rssDate(value: string | undefined): string {
  * published, falling back to when the draft was created.
  *
  * Why the fallback rather than just publishedAt: the committed articles
- * snapshot is the no-database fallback for a build without
- * ARTICLES_DATABASE_URL, and it predates the field, so published_time can be
+ * snapshot is the fallback for a build without ScanArt Control Centre's
+ * settings (DECISIONS_URL), and it predates the field, so published_time can be
  * absent or null. Falling back preserves today's behaviour exactly in that
  * case rather than emitting an empty pubDate.
  */
