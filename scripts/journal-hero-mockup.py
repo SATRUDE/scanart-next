@@ -10,13 +10,14 @@ posts are (marks-magazine platform/skills/branded-posts):
                    the frame on every product photo, re-proportioned to the artwork by splicing its
                    straight rails as scripts/emma-framed.py does) with a soft shadow, centred on the
                    site's image-bg paper (#F7F1EC). The social "framed print on paper" slide.
-  --kind painting  a painting or any non-shop artwork: the picture whole and unframed, centred on the
-                   same paper, as the journal's social posts show old masters.
+  --kind painting  a painting, a photograph or any other picture that is not a shop room scene: the
+                   picture whole and unframed, centred on the same paper, as the journal's social
+                   posts show old masters. Never enlarged past its own pixels.
 
 The artwork is never cropped (contain-fitted), and the file comes out 2400 x 1800 so the hero stays
 sharp at 1280 wide on a retina screen. Feed it the full-resolution file: a print file from the Print
 files folder (a PDF first rasterised with `pdftoppm -f 1 -l 1 -scale-to 3200 -png in.pdf out`) or a
-public domain painting's original. A source under 1300 px on its long side is reported as soft.
+public domain painting's original. A print enlarged past its own pixels is reported as soft.
 
     python3 scripts/journal-hero-mockup.py <artwork> <out.jpg> [--kind print|painting] [--mount 0.06]
 
@@ -119,7 +120,8 @@ def main():
         canvas = Image.composite(dark, canvas, shadow((W, H), (x, y, piece.width, piece.height)).point(lambda v: v * 0.22))
         canvas.paste(piece, (x, y))
     else:
-        s = min(FILL * H / art.height, FILL_W * W / art.width)
+        # Never enlarged: a small picture sits a little smaller rather than going soft.
+        s = min(FILL * H / art.height, FILL_W * W / art.width, 1.0)
         piece = art.resize((round(art.width * s), round(art.height * s)), Image.LANCZOS)
         art_w = piece.width
         canvas.paste(piece, ((W - piece.width) // 2, (H - piece.height) // 2))
