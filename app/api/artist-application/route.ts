@@ -40,7 +40,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   };
 
   // Both, and neither can fail the other. Slack is how it gets noticed today;
-  // the row is how it joins the review queue.
+  // ScanArt Control Centre is where Mark answers it (T-0639 phase 5).
   // Only ever 'no' or 'en': anything else, including a missing value, is 'en'.
   const locale = (body as { locale?: unknown }).locale === 'no' ? 'no' : 'en';
 

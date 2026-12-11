@@ -9,9 +9,9 @@
 // or a database.
 
 /**
- * The fields mirror socialagent's `ScoutedArtist` (name, basedIn, styleNote,
- * whyFit, links) so an application lands in a shape the Talent page can
- * already read, beside Viggo's outbound finds, rather than in a second inbox.
+ * What one application holds. Since T-0639 phase 5 it is stored in ScanArt
+ * Control Centre (lib/server/artist-application-store.ts), which checks it
+ * with the same rules as `validate` below.
  */
 export interface ArtistApplication {
   name: string;
@@ -23,7 +23,7 @@ export interface ArtistApplication {
   instagram?: string;
   /** What they are asking for. No default: see OFFERINGS. */
   offering: Offering;
-  /** Keep me on file if it is not a fit now. Sets ScoutedArtist WAITING. */
+  /** Keep me on file if it is not a fit now. */
   keepOnFile: boolean;
 }
 
@@ -91,7 +91,7 @@ export function validate(
   else if (!EMAIL.test(email) || email.length > MAX.email) e.email = m.emailInvalid;
 
   // One of the two is enough: `links` is what a reviewer actually clicks.
-  // And clicks is the point: these end up as live hrefs on the Talent page,
+  // And clicks is the point: these end up as live hrefs in ScanArt Control Centre,
   // so a value that is not a web address (javascript:, data:, ftp:) is refused
   // here rather than sanitised there. A bare domain is fine; a scheme other
   // than http(s) is not.
