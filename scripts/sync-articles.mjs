@@ -21,12 +21,13 @@
 // kept. Absent on a production build: fail, a stale snapshot would 404 newer
 // articles.
 //
-// The inspiration wall (InspireScene) is still read from socialagent's Neon
-// with ARTICLES_DATABASE_URL until it moves (T-0639 phase 6).
+// The Inspire page's room scenes come from the same place, over the same
+// token (Mark, 11 Dec 2026: they live in ScanArt Control Centre, where Dot and
+// Claude change them after his yes). Until then they were socialagent's Neon
+// "InspireScene" table (2026-08-06 to 2026-12-11).
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { neon } from '@neondatabase/serverless';
 // The converter lives in lib/markdown-blocks.ts so the preview route can also
 // convert a draft's body at request time with the exact same output. This
 // script stays plain-`node`-runnable, so it reaches that TypeScript module
@@ -34,10 +35,13 @@ import { neon } from '@neondatabase/serverless';
 import { markdownToBlocks } from './markdown-blocks-shim.mjs';
 import { isPublished } from './lib/published.mjs';
 import {
+  INSPIRE_MEDIA_REF,
   MEDIA_REF,
   decisionsConfigured,
   decisionsFetch,
   fetchPublishedArticles,
+  fetchPublishedScenes,
+  inspireMediaPath,
   mediaHeroName,
   mediaPath,
 } from '../lib/decisions-client.mjs';
@@ -80,19 +84,20 @@ const localiseImage = async (url, baseName) => {
   }
 };
 
-// A hero kept in the app's R2 ("media:a-..."): downloaded once through the
-// Worker's media route with the shop's token, under a stable name (slug plus
-// the media id, so a new image is a new file). Unlike a remote URL there is no
-// public address to fall back to, so a failed download fails the build rather
-// than shipping an article with a broken hero.
-const localiseMedia = async (ref, baseName) => {
-  const id = MEDIA_REF.exec(ref)[1];
+// An image kept in the app's R2 (an article's "media:a-...", a scene's
+// "media:i-..."): downloaded once through the Worker's media route with the
+// shop's token, under a stable name (slug or scene number plus the media id, so
+// a new image is a new file). Unlike a remote URL there is no public address
+// to fall back to, so a failed download fails the build rather than shipping a
+// page with a broken image.
+const localiseMedia = async (ref, baseName, { pattern = MEDIA_REF, route = mediaPath } = {}) => {
+  const id = pattern.exec(ref)[1];
   const existing = (await fs.readdir(HEROES_DIR)).find((f) => f.startsWith(`${baseName}-${id}.`));
   if (existing) {
     keptHeroFiles.add(existing);
     return `/notion-data/heroes/${existing}`;
   }
-  const res = await decisionsFetch(mediaPath(id), { timeoutMs: 60_000 });
+  const res = await decisionsFetch(route(id), { timeoutMs: 60_000 });
   const type = res.headers.get('content-type') || '';
   if (!res.ok || !type.startsWith('image/')) throw new Error(`[sync-articles] could not download ${ref} for ${baseName}: ${res.status} ${type}`);
   const file = mediaHeroName(baseName, id, type);
@@ -171,36 +176,36 @@ const syncArticles = async () => {
   return true;
 };
 
-// --- inspire scenes (socialagent's Neon until T-0639 phase 6) -----------------
+// --- inspire scenes ------------------------------------------------------------
 
 const syncInspire = async () => {
-  const url = process.env.ARTICLES_DATABASE_URL ?? process.env.DATABASE_URL;
-  if (!url) {
+  if (!decisionsConfigured()) {
     if (production) {
-      console.error('[sync-articles] ARTICLES_DATABASE_URL is required for a production build (the inspiration wall) but is not set. Refusing to ship the committed fallback snapshot.');
+      console.error('[sync-articles] DECISIONS_URL, DECISIONS_ACCESS_CLIENT_ID and DECISIONS_ACCESS_CLIENT_SECRET are required for a production build (the Inspire page). Refusing to ship the committed fallback snapshot.');
       process.exit(1);
     }
-    console.warn('[sync-articles] no database URL set; keeping the committed inspire snapshot.');
+    console.warn('[sync-articles] ScanArt Control Centre not configured; keeping the committed inspire snapshot.');
     return false;
   }
-  const sql = neon(url);
-  // The inspiration wall: scenes tagged on the socialagent Inspiration page.
-  const sceneRows = await sql`SELECT * FROM "InspireScene" ORDER BY "createdAt" ASC`;
-  // A scene with no prints tagged is never shown (lib/inspire.ts), so it is not
-  // downloaded into public either: clearing a scene's slugs in socialagent is how
-  // a scene is taken down (an artist's withdrawal, 2026-10-08).
-  const scenes = sceneRows.map((r) => ({
-    image: r.imageUrl,
-    alt: r.alt,
-    slugs: (() => { try { const v = JSON.parse(r.slugs); return Array.isArray(v) ? v : []; } catch { return []; } })(),
-    width: r.width,
-    height: r.height,
-  })).filter((s) => s.slugs.length > 0);
+  // The Worker answers the shown scenes only, in the page's order. A scene with
+  // no prints tagged is never shown (lib/inspire.ts), so it is not downloaded
+  // into public either: untagging every print in ScanArt Control Centre is how
+  // a scene is taken down (an artist's withdrawal, 2026-10-08). The filter here
+  // is a second guard.
+  const rows = await fetchPublishedScenes();
+  const list = (v) => (Array.isArray(v) ? v.map(String) : []);
+  const scenes = rows
+    .map((r) => ({ image: r.image ?? '', alt: r.alt ?? '', slugs: list(r.slugs), width: Number(r.width), height: Number(r.height) }))
+    .filter((s) => s.image && s.slugs.length > 0);
   for (const [i, s] of scenes.entries()) {
-    s.image = await localiseImage(s.image, `inspire-scene-${i + 1}`);
+    const baseName = `inspire-scene-${i + 1}`;
+    s.image = INSPIRE_MEDIA_REF.test(s.image)
+      ? await localiseMedia(s.image, baseName, { pattern: INSPIRE_MEDIA_REF, route: inspireMediaPath })
+      : await localiseImage(s.image, baseName);
   }
+  await fs.mkdir(OUT_DIR, { recursive: true });
   await fs.writeFile(path.join(OUT_DIR, 'inspire.json'), JSON.stringify(scenes, null, 2));
-  console.log(`[sync-articles] wrote ${scenes.length} inspire scenes from Neon.`);
+  console.log(`[sync-articles] wrote ${scenes.length} inspire scenes from ScanArt Control Centre.`);
   return true;
 };
 

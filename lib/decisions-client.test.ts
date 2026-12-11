@@ -4,6 +4,9 @@ import {
   DecisionsError,
   decisionsConfigured,
   fetchPublishedArticles,
+  fetchPublishedScenes,
+  INSPIRE_MEDIA_REF,
+  inspireMediaPath,
   mediaHeroName,
   mediaPath,
   MEDIA_REF,
@@ -28,6 +31,19 @@ describe('decisions client', () => {
     expect(url).toBe('https://decisions.test/decisions/api/journal/published');
     expect(init).toMatchObject({ method: 'GET', redirect: 'manual', cache: 'no-store' });
     expect(init.headers).toEqual({ 'CF-Access-Client-Id': 'id.access', 'CF-Access-Client-Secret': 'secret' });
+  });
+
+  it('reads the shown Inspire scenes with the same token, and names their media route', async () => {
+    const scene = { id: 'cs1', image: 'media:i-0123456789ab', alt: 'Vinkveld above a cobalt side table', slugs: ['vinkveld'], width: 1080, height: 1600 };
+    const fetchFn = vi.fn().mockResolvedValue(json({ at: 'x', scenes: [scene] }));
+    expect(await fetchPublishedScenes({ env, fetchFn })).toEqual([scene]);
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe('https://decisions.test/decisions/api/inspire/published');
+    expect(init.headers).toEqual({ 'CF-Access-Client-Id': 'id.access', 'CF-Access-Client-Secret': 'secret' });
+    await expect(fetchPublishedScenes({ env, fetchFn: vi.fn().mockResolvedValue(json({ at: 'x' })) })).rejects.toThrow(/no scenes list/);
+    expect(INSPIRE_MEDIA_REF.exec('media:i-0123456789ab')?.[1]).toBe('i-0123456789ab');
+    expect(INSPIRE_MEDIA_REF.test('media:a-0123456789ab')).toBe(false);
+    expect(inspireMediaPath('i-0123456789ab')).toBe('/decisions/api/inspire/media?id=i-0123456789ab');
   });
 
   it('says a refused token plainly (Access answers with a redirect)', async () => {
