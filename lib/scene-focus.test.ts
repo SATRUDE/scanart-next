@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HERO_SCENES } from '@/lib/home';
 import { getAllProducts } from '@/lib/products';
-import { FRAME_PAD, TILE_ASPECTS, sceneFocus, scenePosition } from '@/lib/scene-focus';
+import { FRAME_PAD, HERO_ASPECTS, TILE_ASPECTS, sceneFocus, scenePosition } from '@/lib/scene-focus';
 import { shopScenes } from '@/lib/shop-scenes';
 
 /**
@@ -20,10 +20,10 @@ async function scenesInUse(): Promise<string[]> {
 }
 
 /** Where the print lands in a tile of this aspect, in the tile's own 0 to 1 coordinates. */
-function printInTile(src: string, tile: number, pad = 1) {
+function printInTile(src: string, tile: number, pad = 1, aspects: readonly number[] = TILE_ASPECTS) {
   const f0 = sceneFocus(src)!;
   const f = { ...f0, w: f0.w * pad, h: f0.h * pad };
-  const [px, py] = scenePosition(src)!.split(' ').map(v => parseFloat(v) / 100);
+  const [px, py] = scenePosition(src, aspects)!.split(' ').map(v => parseFloat(v) / 100);
   const winX = tile < f.ar ? tile / f.ar : 1;
   const winY = tile > f.ar ? f.ar / tile : 1;
   const place = (centre: number, size: number, win: number, p: number) => {
@@ -53,4 +53,18 @@ describe('scene focus', () => {
     expect(cut).toEqual([]);
   });
 
+  it('keeps the frame whole in the article hero, phone (4:5) and tablet up (4:3)', async () => {
+    // Mark, 11 Dec 2026: the 2:1 hero cut the frame off portrait room scenes.
+    const cut: string[] = [];
+    for (const src of await scenesInUse()) {
+      for (const shape of HERO_ASPECTS) {
+        const { x, y } = printInTile(src, shape, FRAME_PAD, HERO_ASPECTS);
+        const eps = 0.005;
+        if (x[0] < -eps || x[1] > 1 + eps || y[0] < -eps || y[1] > 1 + eps) {
+          cut.push(`${src} at ${shape.toFixed(2)}: x ${x.map(v => v.toFixed(2))} y ${y.map(v => v.toFixed(2))}`);
+        }
+      }
+    }
+    expect(cut).toEqual([]);
+  });
 });
