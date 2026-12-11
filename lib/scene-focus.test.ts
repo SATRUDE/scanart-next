@@ -53,7 +53,7 @@ describe('scene focus', () => {
     expect(cut).toEqual([]);
   });
 
-  it('keeps the frame whole in the article hero, phone (4:5) and tablet up (4:3)', async () => {
+  it('keeps the frame whole in the article hero (4:3 on every screen)', async () => {
     // Mark, 11 Dec 2026: the 2:1 hero cut the frame off portrait room scenes.
     const cut: string[] = [];
     for (const src of await scenesInUse()) {

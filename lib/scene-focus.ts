@@ -30,13 +30,14 @@ const FOCUS = focus as Record<string, SceneFocus>;
 export const TILE_ASPECTS = [2 / 3, 4 / 5, 1, 6 / 5];
 
 /**
- * The article hero's shapes: 4:5 on a phone, 4:3 from tablet up (components/
- * ArticleBody.tsx). It was 2:1 until 11 Dec 2026, which cut the frame off a
- * portrait room scene whose print fills more than about a third of its height
- * (Mark: "the cropping here is awful"). At 4:3 every room scene the shop uses
- * keeps its frame whole (lib/scene-focus.test.ts).
+ * The article hero's shape: 4:3 on every screen (components/ArticleBody.tsx).
+ * It was 4:5 on a phone and 2:1 from tablet up until 11 Dec 2026; the 2:1 cut
+ * the frame off a portrait room scene whose print fills more than about a
+ * third of its height (Mark: "the cropping here is awful"), and Mark chose
+ * 4:3 everywhere from the contact sheet. At 4:3 every room scene the shop
+ * uses keeps its frame whole (lib/scene-focus.test.ts).
  */
-export const HERO_ASPECTS = [4 / 5, 4 / 3];
+export const HERO_ASPECTS = [4 / 3];
 
 /** The detector matches the art inside the mount; this adds the mount and frame back. */
 export const FRAME_PAD = 1 / 0.72;
