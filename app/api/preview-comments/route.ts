@@ -1,15 +1,25 @@
 import { NextResponse } from 'next/server';
-import { socialagentBypassHeaders, socialagentOrigin } from '@/lib/server/socialagent-preview';
+import { SHARE_TOKEN, decisionsFetch, isJson } from '@/lib/decisions-client.mjs';
 
 /**
  * Same-origin proxy for a preview draft's comments, so ReaderComments (the
- * browser) never talks to socialagent directly: no CORS setup needed there,
- * and the socialagent origin and its Deployment Protection bypass token
- * stay server-side.
+ * browser) never talks to ScanArt Control Centre directly: no CORS setup
+ * needed there, and the shop's Access service token stays server side. The
+ * shop is the only caller of the app's comment routes (T-0639 phase 4; they
+ * were socialagent's /api/journal/preview/<token>/comments).
  */
+const PATH = '/decisions/api/journal/preview/comments';
 
-function upstreamUrl(token: string): string {
-  return `${socialagentOrigin()}/api/journal/preview/${encodeURIComponent(token)}/comments`;
+/** Upstream status to ours: 404 and 429 (with its error) pass through, the
+ *  rest is a 502. */
+async function failure(res: Response): Promise<NextResponse> {
+  if (res.status === 404) return NextResponse.json({ error: 'not-found' }, { status: 404 });
+  if (res.status === 429) {
+    const data = isJson(res) ? await res.json().catch(() => null) : null;
+    return NextResponse.json({ error: data?.error ?? 'Too many comments. Try again in a minute.' }, { status: 429 });
+  }
+  if (res.status === 400) return NextResponse.json({ error: 'invalid-payload' }, { status: 400 });
+  return NextResponse.json({ error: 'upstream' }, { status: 502 });
 }
 
 export async function GET(request: Request): Promise<NextResponse> {
@@ -17,14 +27,17 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (!token) {
     return NextResponse.json({ error: 'missing-token' }, { status: 400 });
   }
-
-  const res = await fetch(upstreamUrl(token), {
-    cache: 'no-store',
-    headers: socialagentBypassHeaders(),
-  });
-  if (!res.ok) {
-    return NextResponse.json({ error: 'upstream' }, { status: res.status === 404 ? 404 : 502 });
+  if (!SHARE_TOKEN.test(token)) {
+    return NextResponse.json({ error: 'not-found' }, { status: 404 });
   }
+
+  let res: Response;
+  try {
+    res = await decisionsFetch(`${PATH}?token=${encodeURIComponent(token)}`);
+  } catch {
+    return NextResponse.json({ error: 'upstream' }, { status: 502 });
+  }
+  if (!res.ok || !isJson(res)) return failure(res);
   return NextResponse.json(await res.json());
 }
 
@@ -49,20 +62,25 @@ export async function POST(request: Request): Promise<NextResponse> {
   ) {
     return NextResponse.json({ error: 'invalid-payload' }, { status: 400 });
   }
-
-  const res = await fetch(upstreamUrl(token), {
-    method: 'POST',
-    cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', ...socialagentBypassHeaders() },
-    body: JSON.stringify({
-      blockIndex,
-      quote: typeof quote === 'string' ? quote : '',
-      name: name.trim(),
-      comment: comment.trim(),
-    }),
-  });
-  if (!res.ok) {
-    return NextResponse.json({ error: 'upstream' }, { status: res.status === 404 ? 404 : 502 });
+  if (!SHARE_TOKEN.test(token)) {
+    return NextResponse.json({ error: 'not-found' }, { status: 404 });
   }
-  return NextResponse.json(await res.json());
+
+  let res: Response;
+  try {
+    res = await decisionsFetch(PATH, {
+      method: 'POST',
+      body: {
+        token,
+        blockIndex,
+        quote: typeof quote === 'string' ? quote : '',
+        name: name.trim(),
+        comment: comment.trim(),
+      },
+    });
+  } catch {
+    return NextResponse.json({ error: 'upstream' }, { status: 502 });
+  }
+  if (!res.ok || !isJson(res)) return failure(res);
+  return NextResponse.json(await res.json(), { status: res.status === 201 ? 201 : 200 });
 }
