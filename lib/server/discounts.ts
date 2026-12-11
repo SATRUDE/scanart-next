@@ -1,12 +1,15 @@
-import { neon } from '@neondatabase/serverless';
+import { decisionsConfigured, decisionsJson } from '@/lib/decisions-client.mjs';
 
-// Discount codes live in the socialagent store (the DiscountCode table), the
-// same move articles and products made. They used to live in the
-// DISCOUNT_CODES env var, which could never say how often a code had actually
-// been paid with, and which in practice was never set in production, so every
-// code a buyer typed was rejected.
+// Discount codes live in ScanArt Control Centre (the scanart-analytics Worker,
+// D1 shop_discount_codes) since T-0639 phase 6; before that, in socialagent's
+// Neon "DiscountCode" table, and before that in the DISCOUNT_CODES env var,
+// which could never say how often a code had actually been paid with.
 //
-// Failing closed is the rule throughout: no database, no rows, an expired or
+// Read at the moment a buyer applies a code or pays, exactly as the Neon read
+// was, over the shop's own Access service token (lib/decisions-client.mjs),
+// which the app admits on one code at a time: it can't list codes.
+//
+// Failing closed is the rule throughout: the app unreachable, no row, an expired or
 // switched-off code, all mean no discount. A checkout that charges full price
 // when the store is unreachable is a bad afternoon; one that gives money away
 // is a bad quarter.
@@ -62,30 +65,19 @@ export function selectValidDiscount(row: DiscountRow | undefined | null, now: Da
   return { code: row.code, percentage, scope };
 }
 
-function databaseUrl(): string | undefined {
-  return process.env.ARTICLES_DATABASE_URL ?? process.env.DATABASE_URL;
-}
+// A buyer is waiting: a slow answer is no discount, never a stuck checkout.
+const LOOKUP_TIMEOUT_MS = 5_000;
 
-/** Look a code up in the store. Any failure means no discount, never a throw. */
+/** Look a code up in the app. Any failure means no discount, never a throw. */
 export const lookupDiscountCode: DiscountLookup = async code => {
   const normalised = normaliseCode(code);
-  if (!normalised) return null;
-  const url = databaseUrl();
-  if (!url) return null;
+  if (!normalised || !decisionsConfigured()) return null;
 
   try {
-    const sql = neon(url);
-    // SELECT * rather than named columns, on purpose: "scope" arrived with a
-    // socialagent migration, and naming it would make every lookup fail (and so
-    // every code read as "no discount") if this deployed before that ran. With
-    // *, an old table simply has no scope and means ALL.
-    const rows = (await sql`
-      SELECT *
-      FROM "DiscountCode"
-      WHERE "code" = ${normalised}
-      LIMIT 1
-    `) as unknown as DiscountRow[];
-    return selectValidDiscount(rows[0], new Date());
+    const data = (await decisionsJson(`/decisions/api/shop/discount?code=${encodeURIComponent(normalised)}`, {
+      timeoutMs: LOOKUP_TIMEOUT_MS,
+    })) as { discount?: DiscountRow | null };
+    return selectValidDiscount(data?.discount ?? null, new Date());
   } catch (error) {
     console.error('[discounts] lookup failed, treating as no discount:', error);
     return null;
@@ -94,20 +86,19 @@ export const lookupDiscountCode: DiscountLookup = async code => {
 
 /**
  * Count a code as redeemed. Called from the Stripe webhook on a completed
- * payment, so the number means paid orders and never attempts. A failure here
- * must not fail the webhook: the order matters, the counter does not.
+ * payment, so the number means paid orders and never attempts. Keyed by the
+ * PaymentIntent, so a webhook Stripe sends again is not counted twice. A
+ * failure here must not fail the webhook: the order matters, the counter does not.
  */
-export async function recordRedemption(code: string): Promise<void> {
+export async function recordRedemption(code: string, paymentIntent: string): Promise<void> {
   const normalised = normaliseCode(code);
-  const url = databaseUrl();
-  if (!normalised || !url) return;
+  if (!normalised || !paymentIntent || !decisionsConfigured()) return;
   try {
-    const sql = neon(url);
-    await sql`
-      UPDATE "DiscountCode"
-      SET "redemptions" = "redemptions" + 1, "updatedAt" = NOW()
-      WHERE "code" = ${normalised}
-    `;
+    await decisionsJson('/decisions/api/shop/discount/redeemed', {
+      method: 'POST',
+      body: { code: normalised, paymentIntent },
+      timeoutMs: LOOKUP_TIMEOUT_MS,
+    });
   } catch (error) {
     console.error('[discounts] could not record the redemption:', error);
   }

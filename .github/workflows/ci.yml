@@ -5,6 +5,8 @@
 # Costs page commits a generated price file straight to main, so a machine can
 # turn the shop's tests red with no human in the loop. Pushes are checked as
 # well as pull requests for exactly that reason.
+# (Since T-0639 phase 6, Publish in ScanArt Control Centre opens a pull request
+# instead, so a price change is checked here before Mark merges it.)
 #
 # Deliberately does NOT run `npm run build`: its prebuild step syncs articles
 # from Neon, so a build here would need database credentials to prove something
