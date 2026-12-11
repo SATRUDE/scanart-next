@@ -53,6 +53,10 @@ const nextConfig: NextConfig = {
   images: {
     // Serve AVIF (then WebP) from the optimizer; both far smaller than the source.
     formats: ['image/avif', 'image/webp'],
+    // 75 is the default for every image; 90 only for the article hero, the one
+    // image shown 1280 wide (2560 on a retina screen), where 75 smeared detail
+    // in the room scenes (Mark, 11 Dec 2026). Next 16 refuses any other value.
+    qualities: [75, 90],
     // Local files are content-stable, so cache optimized variants for a month
     // to avoid re-optimizing on every request.
     minimumCacheTTL: 2678400,
