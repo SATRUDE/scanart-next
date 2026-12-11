@@ -1,4 +1,4 @@
-import { neon } from '@neondatabase/serverless';
+import { decisionsConfigured, decisionsJson } from '@/lib/decisions-client.mjs';
 import { getShippingRate } from '@/config/shipping';
 import { shippingZoneFor } from '@/lib/address';
 import type { Currency } from '@/lib/server/order';
@@ -11,9 +11,10 @@ import type { Currency } from '@/lib/server/order';
 // doing: 89 kr charged to send a framed A1 to Oslo that costs 244 kr to post,
 // and 12.99 USD charged to send a rolled one to New York that costs 5.90.
 //
-// Prices now come from the socialagent store, swept from Gelato whenever Mark
-// presses the button on the Costs page, and read here at request time exactly
-// as discount codes are. No Gelato call in the checkout, so nothing for a
+// Prices now come from ScanArt Control Centre (since T-0639 phase 6; before,
+// socialagent's Neon), swept from Gelato there, and read here at request time
+// exactly as discount codes are, over the shop's Access service token: one
+// country's rows, the prices Mark set by hand for it, and one exchange rate. No Gelato call in the checkout, so nothing for a
 // buyer to wait on and nothing to break if Gelato is down.
 //
 // Everything fails towards charging MORE. A missing row, an unconvertible
@@ -124,9 +125,15 @@ export function nativeOverrideTotal(
   return Math.round(total * 100) / 100;
 }
 
-function databaseUrl(): string | undefined {
-  return process.env.ARTICLES_DATABASE_URL ?? process.env.DATABASE_URL;
+/** What the app answers for one country (the rows the shop read from Neon, same names). */
+interface DeliveryRows {
+  rates: RateRow[];
+  overrides: OverrideRow[];
+  perEur: number | null;
 }
+
+// A buyer is waiting: a slow answer is the fallback table, never a stuck checkout.
+const DELIVERY_TIMEOUT_MS = 5_000;
 
 export function roundUp(amount: number, currency: Currency): number {
   const step = ROUND_TO[currency] ?? 0.5;
@@ -194,24 +201,17 @@ export async function quoteDelivery(
   currency: Currency,
   items: DeliveryItem[]
 ): Promise<DeliveryQuote> {
-  const url = databaseUrl();
-  if (!url || !items.length) {
+  if (!decisionsConfigured() || !items.length) {
     return { amount: fallback(countryCode, currency), source: 'fallback' };
   }
 
   try {
-    const sql = neon(url);
-    const [rates, overrides, fx] = await Promise.all([
-      sql`SELECT "size", "frame", "shipCost", "shipCostAdditional", "quotedAt"
-          FROM "ShippingRate" WHERE "country" = ${countryCode}` as unknown as Promise<RateRow[]>,
-      sql`SELECT "size", "frame", "price", "currency", "priceEur", "updatedAt"
-          FROM "DeliveryPrice" WHERE "country" = ${countryCode}` as unknown as Promise<
-        OverrideRow[]
-      >,
-      sql`SELECT "perEur" FROM "FxRate" WHERE "currency" = ${currency}` as unknown as Promise<
-        { perEur: number }[]
-      >,
-    ]);
+    const data = (await decisionsJson(
+      `/decisions/api/shop/delivery?country=${encodeURIComponent(countryCode)}&currency=${encodeURIComponent(currency)}`,
+      { timeoutMs: DELIVERY_TIMEOUT_MS }
+    )) as DeliveryRows;
+    const rates = Array.isArray(data?.rates) ? data.rates : [];
+    const overrides = Array.isArray(data?.overrides) ? data.overrides : [];
 
     // The record answering in the buyer's own currency needs neither the
     // rates nor an exchange rate, so it is tried FIRST: what Mark typed is
@@ -230,8 +230,8 @@ export async function quoteDelivery(
     }
 
     // The swept rates are already in euro, so euro needs no exchange rate
-    // (the FxRate table has no EUR row, and must not need one).
-    const perEur = currency === 'EUR' ? 1 : fx[0]?.perEur;
+    // (the app keeps no EUR row, and must not need one).
+    const perEur = currency === 'EUR' ? 1 : data?.perEur;
     if (!rates.length || !perEur) {
       return { amount: fallback(countryCode, currency), source: 'fallback' };
     }

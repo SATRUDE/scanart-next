@@ -21,7 +21,7 @@
 // separately and is being moved to Gelato's own quote, so loading postage in
 // here would charge for it twice.
 //
-// The costs behind these are on the Costs page in socialagent, quoted live, so
+// The costs behind these are in ScanArt Control Centre (costs_quote; socialagent's Costs page before), quoted live, so
 // they can be checked rather than taken on trust. The numbers below are a
 // snapshot of 2026-08-12; re-check when Gelato's prices move.
 
@@ -95,7 +95,7 @@ const COMPILED_FRAMED_PRICES: Record<FrameSize, CurrencyPrices> = {
 };
 
 /**
- * The above with anything published from socialagent's Costs page laid over
+ * The above with anything published from ScanArt Control Centre (socialagent's Costs page before) laid over
  * it, size by size. A size never published, or published incomplete, keeps
  * the compiled price: this list stays the floor under a network-written one.
  */

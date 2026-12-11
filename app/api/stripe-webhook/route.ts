@@ -119,7 +119,7 @@ export async function POST(request: Request) {
     });
 
     if (metadata.order_discount_code) {
-      await recordRedemption(metadata.order_discount_code);
+      await recordRedemption(metadata.order_discount_code, intent.id);
     }
   } catch (error) {
     // Tell Stripe it failed so it retries; a lost order notification is the
