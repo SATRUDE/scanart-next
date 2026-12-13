@@ -1,0 +1,2 @@
+# Stage as .github/CODEOWNERS only during the separately approved cutover.
+* @SATRUDE
