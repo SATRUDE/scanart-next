@@ -31,3 +31,13 @@ describe('resolvePrintFeatures', () => {
     expect(await resolvePrintFeatures(blocks)).toBe(blocks);
   });
 });
+
+it.each([
+  ['what-is-scandinavian-art', 'pines-under-starlight'],
+  ['nordic-art-and-design-books', 'eltsjoen'],
+  ['nordic-design-and-architecture-books', 'morgenstrekk'],
+])('uses the storefront card only for the approved pairing on %s', async (article, slug) => {
+  const blocks = markdownToBlocks(`::print[${slug}]`);
+  expect((await resolvePrintFeatures(blocks, article))[0].print_feature).toMatchObject({ galleryCard: { slug } });
+  expect((await resolvePrintFeatures(blocks, 'another-article'))[0].print_feature).toMatchObject({ product: { slug } });
+});
