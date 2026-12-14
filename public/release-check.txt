@@ -1,1 +1,2 @@
 Release check, 14 Dec 2026: merged on Mark's go-live in chat, deployed by Vercel from main.
+Dot-to-Codex handoff verified for T-0665.
