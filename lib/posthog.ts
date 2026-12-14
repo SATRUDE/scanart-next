@@ -1,9 +1,4 @@
-// PostHog (EU cloud, cookieless), run alongside Umami for about two weeks
-// before Umami is retired (Mark, 26 October 2026: Umami's Neon database keeps
-// hitting the Free compute limit). instrumentation-client.ts calls
-// startPostHog(); everything that decides whether to load lives here so it can
-// be tested without a browser.
-//
+// PostHog (EU cloud, cookieless).
 // What the setup does, and why:
 //
 // - cookieless_mode 'always': PostHog writes no cookie and nothing to local or
@@ -27,17 +22,13 @@
 // It never loads when:
 // - NEXT_PUBLIC_POSTHOG_KEY is unset (local builds, and production until the
 //   key is added in Vercel);
-// - the page is not on the production host (the same limit as Umami's
-//   data-domains, so previews and localhost stay out);
+// - the page is on a preview or any other non-production host;
 // - the browser carries Umami's opt-out flag, localStorage `umami.disabled`,
 //   which Mark has set in his own browsers, or the `?notrack=on` cookie
 //   (lib/notrack.ts);
-// - the visitor looks like one of the crawlers lib/tracker-guard.ts keeps out
-//   of Umami (the same rule, so the two tools count the same visits during the
-//   overlap).
+// - the visitor matches a known crawler or automated browser.
 //
-// Custom events: lib/analytics.ts track() sends every event to Umami and to
-// capturePostHog() below. PostHog loads late, so an event fired before then
+// PostHog loads late, so an event fired before then
 // (a 404, an early scroll-depth) waits in a small queue and is sent the moment
 // posthog.init() returns. If PostHog is not going to load (no key, not the
 // production host, opted out, a crawler, blocked), the queue is dropped and
@@ -103,6 +94,7 @@ export function posthogConfig(host: string | undefined) {
     person_profiles: 'never',
     capture_pageview: 'history_change',
     capture_pageleave: true,
+    capture_performance: { web_vitals: true, web_vitals_attribution: false },
     autocapture: true,
     disable_session_recording: true,
     disable_surveys: true,

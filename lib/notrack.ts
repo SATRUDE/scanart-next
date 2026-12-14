@@ -13,9 +13,7 @@
 //   flag, localStorage `umami.disabled`. That one check already gates PostHog
 //   (it never loads, so it sends nothing at all), the order's server-side
 //   purchase event, the session recorder and the ad pixels.
-// - The inline head script in lib/tracker-guard.ts copies the choice into
-//   `umami.disabled` before anything else runs, because Umami's own tracker
-//   only reads that flag. `?notrack=off` clears both.
+// - The head script keeps the legacy browser flag in sync with this choice.
 //
 // Not a privacy control for visitors, and not secret: anyone who finds the
 // parameter can only switch off their own measurement.

@@ -81,6 +81,7 @@ describe('posthogConfig', () => {
     expect(c.cookieless_mode).toBe('always');
     expect(c.person_profiles).toBe('never');
     expect(c.capture_pageview).toBe('history_change');
+    expect(c.capture_performance).toEqual({ web_vitals: true, web_vitals_attribution: false });
     expect(c.disable_session_recording).toBe(true);
     expect(c.session_recording.maskAllInputs).toBe(true);
   });

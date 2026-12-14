@@ -88,8 +88,7 @@ const sections: LegalSection[] = [
           send your name, email, delivery address or card details to PostHog, and respect this browser&apos;s analytics opt-out.
         </p>
         <p>
-          Until about 9 November 2026 we also run <strong>Umami</strong>, our previous analytics tool, alongside it. It
-          also works without cookies and counts visits in aggregate.
+          We previously used <strong>Umami</strong> to count visits in aggregate without cookies.
         </p>
       </>
     ),
@@ -218,7 +217,7 @@ const sections: LegalSection[] = [
           <li><strong>Gelato</strong> and its delivery partners: to print and ship your order.</li>
           <li><strong>Slack</strong>: your order details are sent to our team as an order notification.</li>
           <li><strong>PostHog</strong> (EU cloud): to count visits and measure how the site is used.</li>
-          <li><strong>Umami</strong>, hosted for us by Vercel and Neon in the United States: our previous analytics tool and session recordings, until about 9 November 2026.</li>
+          <li><strong>Umami</strong>, hosted for us by Vercel and Neon in the United States: our previous analytics and session recording provider.</li>
           <li><strong>Cloudflare</strong>: to store session recordings, in the EU.</li>
         </ul>
         <p>

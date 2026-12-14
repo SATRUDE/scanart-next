@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server';
 import { proxy } from '../proxy';
 import { NOTRACK_COOKIE, NOTRACK_MAX_AGE, hasNotrackCookie, notrackChoice } from './notrack';
 import { OPT_OUT_KEY, isOptedOut, shouldLoadPostHog } from './posthog';
-import { TRACKER_GUARD_SCRIPT } from './tracker-guard';
+import { NOTRACK_SCRIPT } from './notrack-script';
 
 const request = (path: string, cookie = '') =>
   new NextRequest(`https://www.scandinavianart.co.uk${path}`, {
@@ -68,10 +68,9 @@ describe('?notrack=on / off', () => {
     expect(shouldLoadPostHog({ key: 'k', hostname: 'www.scandinavianart.co.uk', optedOut, bot: false })).toBe(false);
   });
 
-  // The head script runs before Umami's tracker and copies the choice into
-  // Umami's own flag, which is all Umami reads.
+  // Keep previous browser opt-outs working after the tracker is retired.
   const runHead = (search: string, cookie: string, storage = memoryStorage()) => {
-    vm.runInNewContext(TRACKER_GUARD_SCRIPT, {
+    vm.runInNewContext(NOTRACK_SCRIPT, {
       window: {},
       navigator: { userAgent: 'Mozilla/5.0', maxTouchPoints: 5 },
       location: { search },
@@ -81,12 +80,12 @@ describe('?notrack=on / off', () => {
     return storage.data;
   };
 
-  it('switches Umami off for ?notrack=on, and back on for ?notrack=off', () => {
+  it('sets the opt-out for ?notrack=on and clears it for ?notrack=off', () => {
     expect(runHead('?notrack=on', '')[OPT_OUT_KEY]).toBe('1');
     expect(runHead('?notrack=off', `${NOTRACK_COOKIE}=1`, memoryStorage({ [OPT_OUT_KEY]: '1' }))[OPT_OUT_KEY]).toBeUndefined();
   });
 
-  it('puts Umami\'s flag back from the cookie if the browser cleared its storage', () => {
+  it('restores the opt-out flag from the cookie if the browser cleared its storage', () => {
     expect(runHead('', `a=b; ${NOTRACK_COOKIE}=1`)[OPT_OUT_KEY]).toBe('1');
     expect(runHead('', 'a=b')[OPT_OUT_KEY]).toBeUndefined();
     // A flag Mark set by hand is never cleared without ?notrack=off.
