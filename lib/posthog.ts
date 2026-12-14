@@ -1,9 +1,4 @@
-// PostHog (EU cloud, cookieless), run alongside Umami for about two weeks
-// before Umami is retired (Mark, 26 October 2026: Umami's Neon database keeps
-// hitting the Free compute limit). instrumentation-client.ts calls
-// startPostHog(); everything that decides whether to load lives here so it can
-// be tested without a browser.
-//
+// PostHog (EU cloud, cookieless).
 // What the setup does, and why:
 //
 // - cookieless_mode 'always': PostHog writes no cookie and nothing to local or
@@ -27,21 +22,20 @@
 // It never loads when:
 // - NEXT_PUBLIC_POSTHOG_KEY is unset (local builds, and production until the
 //   key is added in Vercel);
-// - the page is not on the production host (the same limit as Umami's
-//   data-domains, so previews and localhost stay out);
+// - the page is on a preview or any other non-production host;
 // - the browser carries Umami's opt-out flag, localStorage `umami.disabled`,
-//   which Mark has set in his own browsers;
-// - the visitor looks like one of the crawlers lib/tracker-guard.ts keeps out
-//   of Umami (the same rule, so the two tools count the same visits during the
-//   overlap).
+//   which Mark has set in his own browsers, or the `?notrack=on` cookie
+//   (lib/notrack.ts);
+// - the visitor matches a known crawler or automated browser.
 //
-// Custom events: lib/analytics.ts track() sends every event to Umami and to
-// capturePostHog() below. PostHog loads late, so an event fired before then
+// PostHog loads late, so an event fired before then
 // (a 404, an early scroll-depth) waits in a small queue and is sent the moment
 // posthog.init() returns. If PostHog is not going to load (no key, not the
 // production host, opted out, a crawler, blocked), the queue is dropped and
 // later events are ignored, so the same guards cover custom events as cover
 // pageviews.
+
+import { hasNotrackCookie } from '@/lib/notrack';
 
 export const POSTHOG_DEFAULT_HOST = 'https://eu.i.posthog.com';
 export const POSTHOG_UI_HOST = 'https://eu.posthog.com';
@@ -51,11 +45,22 @@ export const OPT_OUT_KEY = 'umami.disabled';
 type Nav = { webdriver?: boolean; userAgent?: string; maxTouchPoints?: number };
 type Storage = { getItem(key: string): string | null };
 
-/** True when Umami's opt-out flag is set in this browser. Same test as Umami's
- * tracker: any value at all counts. Unreadable storage counts as not set. */
-export function isOptedOut(getStorage: () => Storage | undefined): boolean {
+/** True when this browser is opted out: Umami's flag (same test as Umami's
+ * tracker: any value at all counts), or the `?notrack=on` cookie
+ * (lib/notrack.ts). Unreadable storage or cookies count as not set. */
+export function isOptedOut(
+  getStorage: () => Storage | undefined,
+  getCookie: () => string | undefined = () => (typeof document === 'undefined' ? undefined : document.cookie),
+): boolean {
+  let flagged = false;
   try {
-    return Boolean(getStorage()?.getItem(OPT_OUT_KEY));
+    flagged = Boolean(getStorage()?.getItem(OPT_OUT_KEY));
+  } catch {
+    // Storage blocked: fall through to the cookie.
+  }
+  if (flagged) return true;
+  try {
+    return hasNotrackCookie(getCookie());
   } catch {
     return false;
   }
@@ -89,6 +94,7 @@ export function posthogConfig(host: string | undefined) {
     person_profiles: 'never',
     capture_pageview: 'history_change',
     capture_pageleave: true,
+    capture_performance: { web_vitals: true, web_vitals_attribution: false },
     autocapture: true,
     disable_session_recording: true,
     disable_surveys: true,

@@ -1427,9 +1427,9 @@
   },
   {
     "id": "2da5bfb3-f16d-4593-9959-2623c4e3580b",
-    "name": "Democracy",
+    "name": "Folkstyre",
     "slug": "democracy",
-    "description": "Democracy (Folkstyre in Swedish) by Åsa Törnquist is a bicycle drawn on a pale yellow-green ground. Its frame and wheels are built from small pieces in many colours. Signed and dated 2006.",
+    "description": "Folkstyre (Democracy in English) by Åsa Törnquist depicts a bicycle made up of small, colourful human figures against a pale yellow-green background. Signed and dated 2006. The artwork is Åsa’s interpretation of democracy, based on a play on words in Swedish. Folkstyre means “rule by the people”, while the word “styre” also means the handlebars of a bicycle.",
     "category": "Illustrations",
     "artist": "Åsa Törnquist",
     "artistId": "13",
@@ -1457,7 +1457,7 @@
     "id": "1d07d34e-f7f7-41fa-853b-289bc22e5306",
     "name": "Texting You",
     "slug": "texting-you",
-    "description": "Texting You by Åsa Törnquist is a brush-and-ink drawing in black on white: a face in round glasses peers over an edge between two tall black ears. Åsa kept the little ink bleed by the left ear on purpose, as part of the charm of the original drawing.",
+    "description": "Texting You by Åsa Törnquist is a black-and-white brush-and-ink drawing of a rabbit wearing round glasses. The artwork grew out of the excitement of getting to know someone. That little moment between sending a message and receiving a reply, filled with anticipation and the hope that what comes back will make you smile even more. But it could just as easily be about an everyday text, like “Can you pick up some milk?”",
     "category": "Illustrations",
     "artist": "Åsa Törnquist",
     "artistId": "13",
@@ -1474,7 +1474,7 @@
     "priceCategory": "Entry",
     "productId": "66",
     "recommendedProducts": [
-      "Democracy",
+      "Folkstyre",
       "Kopia"
     ],
     "unframedOnly": true,
@@ -1485,7 +1485,7 @@
     "id": "f3a2c18c-2533-408f-b054-bd67665057a0",
     "name": "Kopia",
     "slug": "kopia",
-    "description": "Kopia by Åsa Törnquist is a repeating pattern of working life in dark green on white. A copier, a pen and figures at work sit among Swedish words such as Tack, Kanon, Enkel and Klok. Choose it portrait or landscape: the same pattern, arranged for each.",
+    "description": "The pattern is designed to offer something new to discover each time you look at it. Despite its title, Kopia is a reminder to be the original, not the copy, both in and outside the workplace.",
     "category": "Illustrations",
     "artist": "Åsa Törnquist",
     "artistId": "13",
@@ -1502,7 +1502,7 @@
     "priceCategory": "Entry",
     "productId": "67",
     "recommendedProducts": [
-      "Democracy",
+      "Folkstyre",
       "Texting You"
     ],
     "unframedOnly": true,

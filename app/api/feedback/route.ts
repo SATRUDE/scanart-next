@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { sendSlackFeedback, validateFeedback } from '@/lib/server/slack-feedback';
-import { recordFeedback } from '@/lib/server/feedback-store';
 import { forwardFeedback } from '@/lib/server/feedback-forward';
 
 /**
@@ -27,9 +26,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // Both, and neither can fail the other: Slack is how an answer gets noticed
-  // today, the row is how a pattern becomes visible across several answers.
-  // And the dashboard, beside the visit's recording (Mark, 2026-11-11).
-  await Promise.allSettled([sendSlackFeedback(result), recordFeedback(result), forwardFeedback(result, request.headers)]);
+  // today; the dashboard, beside the visit's recording (Mark, 2026-11-11), is
+  // where a pattern becomes visible across several answers, and where
+  // ScanArt Control Centre files them from. (The copy in socialagent's Neon
+  // "Feedback" table stopped with T-0639 phase 6: socialagent is retired.)
+  await Promise.allSettled([sendSlackFeedback(result), forwardFeedback(result, request.headers)]);
 
   return NextResponse.json({ ok: true });
 }

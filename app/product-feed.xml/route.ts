@@ -1,4 +1,4 @@
-import { feedAdditionalImages } from '@/lib/feed-images';
+import { feedAdditionalImages, feedMainImage } from '@/lib/feed-images';
 import { getAllProducts } from '@/lib/products';
 import { getLowestProductPrices } from '@/lib/pricing';
 import { productListingDetails } from '@/lib/product-listing-details';
@@ -12,7 +12,7 @@ import { BASE_URL } from '@/lib/site';
 // is false and brand carries the artist. Prerendered at build like the rest
 // of the catalogue (products are baked JSON), so it updates on deploy, and
 // regenerated at most every ten minutes after that so the sale price below
-// follows NORDIC20 being switched on or off in the store without a deploy.
+// follows GODJUL20 being switched on or off in the store without a deploy.
 export const dynamic = 'force-static';
 export const revalidate = 600;
 
@@ -36,12 +36,12 @@ function esc(s: string): string {
 
 export async function GET() {
   const products = await getAllProducts();
-  // While NORDIC20 is on, every item is on sale: the sale is 20% off unframed
+  // While GODJUL20 is on, every item is on sale: the sale is 20% off unframed
   // prints and every item here is the unframed print. Google's sale_price
   // rule: submit the full price as price and the price the landing page and
-  // checkout charge as sale_price, or the item is disapproved. The sale has
-  // no end date, so no sale_price_effective_date (optional, and the sale
-  // price then applies at once). Off, items carry the full price only.
+  // checkout charge as sale_price, or the item is disapproved. The store
+  // ends the sale (24 Dec), so no sale_price_effective_date (optional, and the
+  // sale price then applies at once). Off, items carry the full price only.
   const saleOn = await isSaleOn();
 
   const items = products
@@ -61,12 +61,9 @@ export async function GET() {
       <g:size>${esc(detail.size)}</g:size>
       <g:color>${esc(detail.colour)}</g:color>
       <g:material>${esc(detail.material)}</g:material>` : '';
-      // Hummer's catalogue image includes a frame, but this feed sells the
-      // unframed print. Use a direct render of the artist's 50 x 70 cm print
-      // PDF for that offer; keep the room scene as an additional image.
-      const primaryImage = p.slug === 'hummer-og-vin'
-        ? '/images/products/hummer-og-vin-unframed.png'
-        : p.image;
+      // The print on the warm backdrop, as the product page shows it (Hummer
+      // keeps its unframed render, see feedMainImage).
+      const primaryImage = feedMainImage(p);
       const additionalImages = feedAdditionalImages(p)
         .map(url => `\n      <g:additional_image_link>${esc(url)}</g:additional_image_link>`)
         .join('');

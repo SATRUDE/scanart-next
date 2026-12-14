@@ -9,7 +9,7 @@ import { overlayPrices } from './published-overlay';
 // charges there. Finland, with 25.5% VAT and Gelato's dearest EU quotes, is
 // the market that binds. Every unframed print keeps at least EUR 11.70 (GBP
 // 10) and 20% of the price ex VAT at full price, and EUR 5.85 (GBP 5) with
-// NORDIC20. Retired lists (Standard, Luxary) are never offered but carry a
+// GODJUL20. Retired lists (Standard, Luxary) are never offered but carry a
 // figure at least as high as Premium's for the same size.
 export interface PriceCategory {
   [size: string]: {

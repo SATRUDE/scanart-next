@@ -5,7 +5,7 @@ import { EURO_COUNTRIES, marketFor, paysInEuro } from '@/lib/euro';
 
 // Mark's margin rule (24 Nov 2026, T-0573) for the euro list. Every
 // single-print order keeps at least GBP 10 (EUR 11.70) and 20% of the price ex
-// VAT at full price, and GBP 5 (EUR 5.85) with NORDIC20 (20% off unframed
+// VAT at full price, and GBP 5 (EUR 5.85) with GODJUL20 (20% off unframed
 // prints), after Gelato's cost ex VAT, the artist's 60% of what the unframed
 // sale leaves after printing and delivery (worked out ex VAT), card fees
 // (4.5% + GBP 0.15) and VAT.

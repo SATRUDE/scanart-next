@@ -1,0 +1,47 @@
+{
+  "artist": "Åsa Törnquist",
+  "artistSlug": "asa-tornquist",
+  "stage": "Unpublished artist sign-off preview",
+  "sources": {
+    "bioAndDescriptions": "Zoho, 29 November 2026, Re: The first print files",
+    "finalAssets": "Zoho, 9 December 2026, Updated print files and artist photos",
+    "privateFolder": "Scandinavian Art / Print files / Åsa Törnquist",
+    "portrait": "Artist photo 1x1.jpg for toned profile, Artist photo 4x5.jpg for metadata",
+    "roomScenes": "Megan’s 26 November room scenes already on the preview branch"
+  },
+  "prints": [
+    {
+      "title": "Folkstyre",
+      "slug": "democracy",
+      "orientation": "portrait",
+      "unframedMaster": "Folkstyre 50x70.tif",
+      "bleedMaster": "Folkstyre 50x70 bleed.tif"
+    },
+    {
+      "title": "Texting You",
+      "slug": "texting-you",
+      "orientation": "portrait",
+      "unframedMaster": "Texting you 50x70.tif",
+      "bleedMaster": "Texting you 50x70 bleed.tif"
+    },
+    {
+      "title": "Kopia",
+      "slug": "kopia",
+      "orientation": "portrait",
+      "unframedMaster": "Kopia 50x70.tiff",
+      "bleedMaster": "Kopia 50x70 bleed.tiff"
+    },
+    {
+      "title": "Kopia",
+      "slug": "kopia",
+      "orientation": "landscape",
+      "unframedMaster": "Kopia 70x50.tiff",
+      "bleedMaster": "Kopia 70x50 bleed.tiff"
+    }
+  ],
+  "review": [
+    "Biography, portrait and Stockholm attribution",
+    "Print names, descriptions and unmounted frame previews",
+    "Both arrangements of Kopia, portrait selected by default"
+  ]
+}

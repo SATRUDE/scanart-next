@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { MAX, validate, type ArtistApplication } from './artist-application';
-import { buildLinks, buildWhyFit } from './server/artist-application-store';
 
 const good: ArtistApplication = {
   name: 'Kari Nordmann',
@@ -51,25 +50,8 @@ describe('validate', () => {
   });
 });
 
-describe('what reaches the store', () => {
-  it('puts the email in links, because ScoutedArtist has no email column', () => {
-    const links = JSON.parse(buildLinks(good)) as { label: string; url: string }[];
-    expect(links.some(l => l.label === 'Email' && l.url === 'mailto:kari@example.com')).toBe(true);
-  });
-
-  it('omits a link the applicant did not give rather than storing an empty one', () => {
-    const links = JSON.parse(buildLinks(good)) as { label: string }[];
-    expect(links.map(l => l.label)).toEqual(['Website', 'Email']);
-  });
-
-  it('keeps the offering by folding it into whyFit, since there is no column', () => {
-    expect(buildWhyFit(good)).toContain('To sell prints through the gallery');
-    expect(buildWhyFit(good)).toContain(good.whyFit);
-  });
-});
-
 describe('what counts as a place to see work', () => {
-  // These end up as live hrefs on the Talent page, so the validation is the
+  // These end up as live hrefs in ScanArt Control Centre, so the validation is the
   // only thing between an applicant and a javascript: link in the dashboard.
   it('refuses a link whose scheme is not http(s)', () => {
     expect(validate({ ...good, website: 'javascript:alert(1)' }).links).toBeTruthy();

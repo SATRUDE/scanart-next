@@ -56,14 +56,14 @@ afterEach(() => {
 });
 
 describe('track', () => {
-  it('sends to Umami and, once loaded, to PostHog with the same name and properties', async () => {
+  it('sends the event to PostHog only, even if the old tracker is present', async () => {
     const p = page();
     startPostHog('phc_test', undefined);
     await p.idle();
     expect(ph.init).toHaveBeenCalledOnce();
 
     track('add-to-cart', { slug: 'stockholm', size: '50x70' });
-    expect(p.umami.track).toHaveBeenCalledWith('add-to-cart', { slug: 'stockholm', size: '50x70' });
+    expect(p.umami.track).not.toHaveBeenCalled();
     expect(ph.capture).toHaveBeenCalledWith('add-to-cart', { slug: 'stockholm', size: '50x70' });
   });
 

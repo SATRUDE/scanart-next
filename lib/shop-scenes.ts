@@ -17,6 +17,9 @@ const scene = (slug: string, alt: string, fresh = false): ShopScene => ({
   alt, width: 1122, height: 1402,
 });
 export const shopScenes: Record<string, ShopScene> = {
+  'democracy': { image: '/images/products/democracy-room-2026-11-26.avif', alt: 'Folkstyre by Åsa Törnquist in an oak frame in a room', width: 1122, height: 1402 },
+  'texting-you': { image: '/images/products/texting-you-vignette-2026-11-26.avif', alt: 'Texting You by Åsa Törnquist in an oak frame in a room vignette', width: 1122, height: 1402 },
+  'kopia': { image: '/images/products/kopia-portrait-room-2026-11-26.avif', alt: 'Kopia by Åsa Törnquist in an oak frame in a bedroom', width: 1122, height: 1402 },
   eltsjoen: scene('eltsjoen', 'Eltsjøen by Ingunn Dybendal framed in a reading corner with a herringbone floor', true),
   'eye-nose-eye': scene('eye-nose-eye', 'Eye Nose Eye by Simen Wahlqvist framed in a home office', true),
   slingshot: scene('slingshot', 'Slingshot by Simen Wahlqvist framed in a child’s drawing corner', true),

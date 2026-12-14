@@ -8,6 +8,7 @@ import Image from 'next/image';
 import type { JournalStrings } from '@/lib/i18n';
 import { Article } from '@/lib/articles';
 import { ArticleCard } from '@/components/ArticleCard';
+import { scenePosition } from '@/lib/scene-focus';
 import { Meta } from '@/components/v2/ui';
 import { OPTION_PAD } from '@/components/v2/OptionTrack';
 import { StoryRow } from '@/components/v2/journal/StoryRow';
@@ -145,7 +146,7 @@ export const JournalGrid: React.FC<JournalGridProps> = ({ articles, categories, 
               <Image
                 src={featured.image}
                 alt={featured.imageAlt || featured.title}
-                style={featured.image.includes('-room-') ? { objectPosition: 'center top' } : undefined}
+                style={{ objectPosition: scenePosition(featured.image) ?? (featured.image.includes('-room-') ? 'center top' : undefined) }}
                 fill
                 sizes="(max-width: 833px) 100vw, 58vw"
                 preload

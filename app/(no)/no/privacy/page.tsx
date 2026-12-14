@@ -95,8 +95,7 @@ const sections: LegalSection[] = [
           leveringsadresse eller kortopplysninger til PostHog, og respekterer reservasjonen mot statistikk i denne nettleseren.
         </p>
         <p>
-          Fram til rundt 9. november 2026 bruker vi også <strong>Umami</strong>, det forrige statistikkverktøyet vårt,
-          ved siden av. Det fungerer også uten informasjonskapsler og teller besøk samlet.
+          Tidligere brukte vi <strong>Umami</strong> til å telle besøk samlet uten informasjonskapsler.
         </p>
       </>
     ),
@@ -226,7 +225,7 @@ const sections: LegalSection[] = [
           <li><strong>Gelato</strong> og deres leveringspartnere: for å trykke og sende bestillingen din.</li>
           <li><strong>Slack</strong>: ordredetaljene dine sendes til teamet vårt som et ordrevarsel.</li>
           <li><strong>PostHog</strong> (EU-sky): for å telle besøk og måle hvordan nettstedet brukes.</li>
-          <li><strong>Umami</strong>, driftet for oss av Vercel og Neon i USA: det forrige statistikkverktøyet vårt og øktopptak, fram til rundt 9. november 2026.</li>
+          <li><strong>Umami</strong>, driftet for oss av Vercel og Neon i USA: vår tidligere leverandør av statistikk og øktopptak.</li>
           <li><strong>Cloudflare</strong>: for å lagre øktopptak, i EU.</li>
         </ul>
         <p>

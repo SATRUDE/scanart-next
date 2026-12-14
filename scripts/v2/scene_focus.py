@@ -106,7 +106,8 @@ OVERRIDES = {
     "/images/products/Morgenlevering-scene.avif": {"x": 55.0, "y": 31.0, "w": 19.5, "h": 24.5},
     # Kopia's repeating pattern fools the matcher; box measured by eye (26 Nov 2026).
     "/images/products/kopia-landscape-vignette-2026-11-26.avif": {"x": 48.3, "y": 29.2, "w": 55.3, "h": 37.2},
-    "/images/products/kopia-portrait-room-2026-11-26.avif": {"x": 37.9, "y": 26.7, "w": 37.3, "h": 40.7},
+    # On the 320 px-wide reference the opening is 119 px wide and the oak frame is 132 px.
+    "/images/products/kopia-portrait-room-2026-11-26.avif": {"x": 37.9, "y": 26.7, "w": 37.3, "h": 40.7, "framePad": 1.14},
 }
 
 

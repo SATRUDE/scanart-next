@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { lookupDiscountCode } from '@/lib/server/discounts';
 
 // Validates a discount code server-side. The codes themselves live in the
-// socialagent store and never reach the client bundle or this public
+// ScanArt Control Centre (socialagent's store before T-0639 phase 6) and never reach the client bundle or this public
 // repository; the client only ever learns whether the code it asked about is
 // valid and what it is worth.
 //

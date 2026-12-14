@@ -51,7 +51,7 @@ describe('per-country euro prices', () => {
     describe(country, () => {
       for (const [list, sizes] of Object.entries(own.prints)) {
         for (const [size, price] of Object.entries(sizes)) {
-          it(`${list} ${size}: round, never above the EUR list, keeps the rule rolled, with NORDIC20 and framed`, () => {
+          it(`${list} ${size}: round, never above the EUR list, keeps the rule rolled, with GODJUL20 and framed`, () => {
             expect(price % 5).toBe(0);
             expect(price).toBeLessThanOrEqual(priceCategories[list][size].EUR);
             const full = keep(country, size, price, 0, false);

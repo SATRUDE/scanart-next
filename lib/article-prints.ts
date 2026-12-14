@@ -44,7 +44,13 @@ function sizeFacts(size: string | undefined): Pick<PrintFeatureData, 'sizeLabel'
  * card. Server-only (it reads the catalogue); run it on the blocks before they
  * reach NotionBlockRenderer.
  */
-export async function resolvePrintFeatures<T extends NotionBlock>(blocks: T[]): Promise<T[]> {
+const pilotPrints = new Map([
+  ['what-is-scandinavian-art', 'pines-under-starlight'],
+  ['nordic-art-and-design-books', 'eltsjoen'],
+  ['nordic-design-and-architecture-books', 'morgenstrekk'],
+]);
+
+export async function resolvePrintFeatures<T extends NotionBlock>(blocks: T[], articleSlug?: string): Promise<T[]> {
   if (!blocks.some((b) => b.type === 'print_feature')) return blocks;
   // getAllProducts is the published catalogue only, with its live prices.
   const bySlug = new Map((await getAllProducts()).map((p) => [p.slug, p]));
@@ -53,6 +59,9 @@ export async function resolvePrintFeatures<T extends NotionBlock>(blocks: T[]): 
     const slug = (block.print_feature as { slug?: string } | undefined)?.slug;
     const product = slug ? bySlug.get(slug) : undefined;
     if (!product || Object.keys(product.prices).length === 0) return [];
+    if (articleSlug && pilotPrints.get(articleSlug) === product.slug) {
+      return [{ ...block, print_feature: { slug: product.slug, galleryCard: product } }];
+    }
     const data: PrintFeatureData = {
       slug: product.slug,
       name: product.name,

@@ -4,7 +4,7 @@ import { ArticleBody } from '@/components/ArticleBody';
 import { ReaderComments } from '@/components/ReaderComments';
 import { markdownToBlocks } from '@/lib/markdown-blocks';
 import { resolvePrintFeatures } from '@/lib/article-prints';
-import { fetchPreviewArticle } from '@/lib/server/socialagent-preview';
+import { fetchPreviewArticle } from '@/lib/server/journal-preview';
 
 // Always current, never statically generated or cached: a preview link is
 // shared before the piece has a slug of its own, and an editor re-checking

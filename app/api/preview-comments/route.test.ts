@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET, POST } from './route';
 
-// No network calls: every fetch this route makes to socialagent is stubbed.
+// No network calls: every fetch this route makes to ScanArt Control Centre is stubbed.
 const originalEnv = { ...process.env };
+const TOKEN = 'A'.repeat(32);
+const UPSTREAM = 'https://decisions.test/decisions/api/journal/preview/comments';
 
 function jsonResponse(body: unknown, init: { status?: number } = {}) {
   return new Response(JSON.stringify(body), {
@@ -13,8 +15,9 @@ function jsonResponse(body: unknown, init: { status?: number } = {}) {
 }
 
 beforeEach(() => {
-  process.env.SOCIALAGENT_ORIGIN = 'https://socialagent.test';
-  delete process.env.SOCIALAGENT_PREVIEW_BYPASS;
+  process.env.DECISIONS_URL = 'https://decisions.test/';
+  process.env.DECISIONS_ACCESS_CLIENT_ID = 'id.access';
+  process.env.DECISIONS_ACCESS_CLIENT_SECRET = 'secret';
 });
 
 afterEach(() => {
@@ -28,54 +31,59 @@ describe('GET /api/preview-comments', () => {
     expect(res.status).toBe(400);
   });
 
-  it('proxies to the socialagent comments endpoint for that token', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonResponse([{ blockIndex: 0, name: 'Mark', comment: 'Nice line.' }])
-    );
-
+  it('answers 404 for a malformed token without asking upstream', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
     const res = await GET(new Request('http://localhost/api/preview-comments?token=abc123'));
-
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://socialagent.test/api/journal/preview/abc123/comments',
-      expect.objectContaining({ cache: 'no-store' })
-    );
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual([{ blockIndex: 0, name: 'Mark', comment: 'Nice line.' }]);
+    expect(res.status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('sends the bypass header only when SOCIALAGENT_PREVIEW_BYPASS is set', async () => {
-    process.env.SOCIALAGENT_PREVIEW_BYPASS = 'shh';
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse([]));
+  it('proxies to the app comments route for that token, with the shop token', async () => {
+    const comments = { comments: [{ id: 'c1', blockIndex: 0, quote: '', name: 'Mark', comment: 'Nice line.', createdAt: '2026-12-11T10:00:00.000Z' }] };
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(comments));
 
-    await GET(new Request('http://localhost/api/preview-comments?token=abc123'));
+    const res = await GET(new Request(`http://localhost/api/preview-comments?token=${TOKEN}`));
 
-    const [, init] = fetchMock.mock.calls[0];
-    expect((init as RequestInit).headers).toMatchObject({ 'x-vercel-protection-bypass': 'shh' });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${UPSTREAM}?token=${TOKEN}`);
+    expect(init).toMatchObject({ cache: 'no-store', redirect: 'manual' });
+    expect((init as RequestInit).headers).toMatchObject({ 'CF-Access-Client-Id': 'id.access', 'CF-Access-Client-Secret': 'secret' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(comments);
   });
 
   it('turns an upstream 404 into a 404', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ error: 'not-found' }, { status: 404 }));
-
-    const res = await GET(new Request('http://localhost/api/preview-comments?token=missing'));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ error: 'Not found.' }, { status: 404 }));
+    const res = await GET(new Request(`http://localhost/api/preview-comments?token=${TOKEN}`));
     expect(res.status).toBe(404);
+  });
+
+  it('turns a refused token (an Access redirect) into a 502', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 302, headers: { location: 'https://x.cloudflareaccess.com/login' } }));
+    const res = await GET(new Request(`http://localhost/api/preview-comments?token=${TOKEN}`));
+    expect(res.status).toBe(502);
+  });
+
+  it('answers 502 when the app is not configured', async () => {
+    delete process.env.DECISIONS_URL;
+    const res = await GET(new Request(`http://localhost/api/preview-comments?token=${TOKEN}`));
+    expect(res.status).toBe(502);
   });
 });
 
 describe('POST /api/preview-comments', () => {
-  const validBody = { token: 'abc123', blockIndex: 2, quote: 'a line', name: 'Mark', comment: 'Nice paragraph.' };
+  const validBody = { token: TOKEN, blockIndex: 2, quote: 'a line', name: 'Mark', comment: 'Nice paragraph.' };
+  const post = (body: unknown) =>
+    POST(new Request('http://localhost/api/preview-comments', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
 
   it('rejects invalid JSON', async () => {
-    const res = await POST(new Request('http://localhost/api/preview-comments', { method: 'POST', body: '{not json' }));
-    expect(res.status).toBe(400);
+    expect((await post('{not json')).status).toBe(400);
   });
 
   it('rejects a request with no token', async () => {
     const rest: Record<string, unknown> = { ...validBody };
     delete rest.token;
-    const res = await POST(
-      new Request('http://localhost/api/preview-comments', { method: 'POST', body: JSON.stringify(rest) })
-    );
-    expect(res.status).toBe(400);
+    expect((await post(rest)).status).toBe(400);
   });
 
   it.each([
@@ -83,44 +91,46 @@ describe('POST /api/preview-comments', () => {
     { ...validBody, comment: '   ' },
     { ...validBody, blockIndex: 'two' },
   ])('rejects an incomplete payload %#', async (body) => {
-    const res = await POST(new Request('http://localhost/api/preview-comments', { method: 'POST', body: JSON.stringify(body) }));
-    expect(res.status).toBe(400);
+    expect((await post(body)).status).toBe(400);
   });
 
-  it('forwards a valid comment to socialagent for that token', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ ok: true }));
-
-    const res = await POST(
-      new Request('http://localhost/api/preview-comments', { method: 'POST', body: JSON.stringify(validBody) })
+  it('forwards a valid comment to the app, token in the body', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      jsonResponse({ comment: { id: 'c1', createdAt: '2026-12-11T10:00:00.000Z' } }, { status: 201 })
     );
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://socialagent.test/api/journal/preview/abc123/comments',
-      expect.objectContaining({ method: 'POST' })
-    );
-    const [, init] = fetchMock.mock.calls[0];
+    const res = await post(validBody);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(UPSTREAM);
+    expect(init).toMatchObject({ method: 'POST', redirect: 'manual' });
     expect(JSON.parse((init as RequestInit).body as string)).toEqual({
+      token: TOKEN,
       blockIndex: 2,
       quote: 'a line',
       name: 'Mark',
       comment: 'Nice paragraph.',
     });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
   });
 
   it('trims the name and comment before forwarding', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ ok: true }));
-
-    await POST(
-      new Request('http://localhost/api/preview-comments', {
-        method: 'POST',
-        body: JSON.stringify({ ...validBody, name: '  Mark  ', comment: '  Nice.  ' }),
-      })
-    );
-
-    const [, init] = fetchMock.mock.calls[0];
-    const sent = JSON.parse((init as RequestInit).body as string);
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ comment: { id: 'c1' } }, { status: 201 }));
+    await post({ ...validBody, name: '  Mark  ', comment: '  Nice.  ' });
+    const sent = JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string);
     expect(sent.name).toBe('Mark');
     expect(sent.comment).toBe('Nice.');
+  });
+
+  it('passes a 429 through with its reason', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ error: 'That is a lot of comments at once. Try again in a minute.' }, { status: 429 }));
+    const res = await post(validBody);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: 'That is a lot of comments at once. Try again in a minute.' });
+  });
+
+  it('turns an upstream 404 into a 404', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ error: 'Not found.' }, { status: 404 }));
+    expect((await post(validBody)).status).toBe(404);
   });
 });

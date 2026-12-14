@@ -112,7 +112,7 @@ export function offerShippingDetails(priceGBP: number, rates: Partial<Record<Off
  *
  * Off sale: the full price, valid for the rolling year (lib/price-validity.ts).
  *
- * During NORDIC20: Google's merchant-listing markup for a sale. `price` is the
+ * During GODJUL20: Google's merchant-listing markup for a sale. `price` is the
  * active (sale) price, and the full price goes in a UnitPriceSpecification
  * typed StrikethroughPrice; the active price itself carries no priceType.
  * priceValidUntil is left off on purpose: on a sale price Google reads it as

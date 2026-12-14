@@ -131,13 +131,9 @@ export const artists: Artist[] = [
     id: '13',
     name: 'Åsa Törnquist',
     slug: 'asa-tornquist',
-    // GAP: none of her emails to date (24 Sep to 25 Nov 2026) gives a bio, a
-    // photo or where she is based, so all three are left empty rather than
-    // written for her: the page shows her initials and no bio. Ask her for a
-    // short bio, a portrait and her town before she goes live.
-    location: '',
-    bio: '',
-    image: '',
+    location: 'Stockholm, Sweden',
+    bio: 'Åsa Törnquist is a Stockholm-based illustrator and designer working under the name Typ Åsa. Her practice spans illustration, pattern design, animation and ceramics, with a focus on identity, movement and joy. Her work explores the intersection between lightness and gravity, shaped by her experiences of alopecia. In 2022, she began speaking openly about her hair loss, marking a turning point that brought greater freedom to her creative expression. Her philosophy, Big Hair Energy, is about the freedom to stop hiding and the courage to take up space. With a background in design, communication and event management, she is now building an independent creative practice.',
+    image: '/images/artists/asa-tornquist.jpg',
   },
 ];
 

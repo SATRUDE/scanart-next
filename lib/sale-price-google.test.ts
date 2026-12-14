@@ -9,7 +9,7 @@ import { getLowestProductPrices } from './pricing';
 //   "15.00 GBP" format, no more than two decimals, less than price, matches
 //   the sale price on the landing page and at checkout; keep submitting the
 //   full price as price. sale_price_effective_date is optional; without it the
-//   sale price applies at once (NORDIC20 has no end date).
+//   sale price applies at once (the store ends GODJUL20, not the feed).
 // - Merchant listing markup (developers.google.com/search/docs/appearance/
 //   structured-data/merchant-listing): offers.price is the active (sale)
 //   price, the original goes in a UnitPriceSpecification with priceType
@@ -34,7 +34,7 @@ const field = (item: string, name: string) => item.match(new RegExp(`<g:${name}>
 describe('Merchant Center feed', () => {
   beforeEach(() => { saleOn = true; });
 
-  it('sends a sale_price for every print while NORDIC20 is on, matching the page', async () => {
+  it('sends a sale_price for every print while GODJUL20 is on, matching the page', async () => {
     const products = await getAllProducts();
     const items = await feedItems();
     expect(items.size).toBeGreaterThan(0);
@@ -47,7 +47,7 @@ describe('Merchant Center feed', () => {
       // What LocalPrice shows and checkout charges: 20% off, rounded to pence.
       expect(sale).toBe(`${salePrice(full).toFixed(2)} GBP`);
       expect(parseFloat(sale!)).toBeLessThan(parseFloat(price));
-      // No end date, so no effective date.
+      // The store ends the sale, so no effective date.
       expect(item).not.toContain('sale_price_effective_date');
       // The sale price sits right after the full price, inside the item.
       expect(item.indexOf('<g:sale_price>')).toBeGreaterThan(item.indexOf('<g:price>'));

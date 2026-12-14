@@ -34,7 +34,7 @@ const DELIVERY = 6.5;
 const deliver = vi.fn(async (): Promise<DeliveryQuote> => ({ amount: DELIVERY, source: 'gelato' }));
 const noCodes: DiscountLookup = async () => null;
 const tenOff: DiscountLookup = async () => ({ code: 'TEN', percentage: 10, scope: 'ALL' });
-// The 26 Oct sale: 20% off unframed prints only (NORDIC20 in the store).
+// The Christmas sale: 20% off unframed prints only (GODJUL20 in the store).
 const saleCode: DiscountLookup = async () => ({ code: 'SALE20', percentage: 20, scope: 'UNFRAMED' });
 
 const order = (productId: string, quantity: number, currency: Currency, country = 'GB', lookup = noCodes, code?: string, frame?: string) =>
@@ -135,7 +135,7 @@ describe('free delivery in the order maths', () => {
     expect(o.shipping).toBe(0);
   });
 
-  describe('the 26 Oct sale code (20% off unframed prints)', () => {
+  describe('the Christmas sale code (20% off unframed prints)', () => {
     it('stacks: an unframed basket still over the line after 20% off ships free', async () => {
       // 2 x 100 = 200, 20% off = 160.
       const o = await order('at', 2, 'GBP', 'GB', saleCode, 'SALE20');

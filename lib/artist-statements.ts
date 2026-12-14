@@ -33,5 +33,6 @@ export const artistStatements: Record<string, string> = {
   'patrik-wennerlund': 'His photographs find quiet drama in mist, storms and Sweden\'s west coast.',
   // data/artists.ts bio, from her own Illustratörcentrum profile ("Hoppas att mina
   // bilder har en sorts nostalgi över sig"); bio approved by Christina 30 Sep 2026.
+  'asa-tornquist': 'Big Hair Energy is about the freedom to stop hiding and the courage to take up space.',
   'christina-hagerfors': 'She hopes her pictures carry a kind of nostalgia.',
 };

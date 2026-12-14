@@ -12,10 +12,10 @@ vi.mock('@/lib/server/purchase-measurement', () => ({ sendPurchaseMeasurement: m
 import { POST } from './route';
 
 const secret = 'whsec_test_fixture_only';
-function signed(type = 'payment_intent.succeeded', invalid = false) {
+function signed(type = 'payment_intent.succeeded', invalid = false, metadata: Record<string, string> = { order_items_1: 'hummer-og-vin~50x70cm~no-frame~1~800' }) {
   const payload = JSON.stringify({ id: 'evt_verified', object: 'event', type, created: 1800000000, data: { object: {
     id: 'pi_verifiedOrder', amount: 90000, amount_received: 90000, currency: 'nok',
-    status: 'succeeded', livemode: true, metadata: { order_items_1: 'hummer-og-vin~50x70cm~no-frame~1~800' },
+    status: 'succeeded', livemode: true, metadata,
   } } });
   const timestamp = Math.floor(Date.now() / 1000);
   const digest = createHmac('sha256', invalid ? 'wrong-fixture' : secret).update(`${timestamp}.${payload}`).digest('hex');
@@ -40,5 +40,9 @@ describe('signed purchase event boundary', () => {
     expect((await POST(signed('payment_intent.succeeded', true))).status).toBe(400);
     expect((await POST(signed('payment_intent.payment_failed'))).status).toBe(200);
     expect(mocks.callbacks).toHaveLength(0);expect(mocks.measure).not.toHaveBeenCalled();expect(mocks.slack).not.toHaveBeenCalled();
+  });
+  it('counts a discount code once per paid order, by its PaymentIntent (T-0639 phase 6)', async () => {
+    expect((await POST(signed('payment_intent.succeeded', false, { order_items_1: 'hummer-og-vin~50x70cm~no-frame~1~800', order_discount_code: 'MADE-UP-10' }))).status).toBe(200);
+    expect(mocks.redemption).toHaveBeenCalledWith('MADE-UP-10', 'pi_verifiedOrder');
   });
 });
