@@ -1,4 +1,6 @@
 import React from 'react';
+import { PrintCard } from '@/components/PrintCard';
+import { TrackedLink } from '@/components/TrackedLink';
 import { OutboundLink } from '@/components/OutboundLink';
 import { GalleryWallPlannerTeaser } from '@/components/GalleryWallPlannerTeaser';
 import { galleryWallCalculatorInsertionIndex } from '@/lib/article-enhancements';
@@ -159,6 +161,17 @@ export const NotionBlockRenderer: React.FC<NotionBlockRendererProps> = ({ blocks
         // `::print[slug]` (lib/markdown-blocks.ts), filled from the catalogue by
         // lib/article-prints.ts. A block that was never resolved, or whose slug
         // is unknown or unpublished, carries no product and renders nothing.
+        const galleryCard = (block.print_feature as { galleryCard?: React.ComponentProps<typeof PrintCard>['product'] & { slug: string } })?.galleryCard;
+        if (galleryCard && articleSlug) {
+          return (
+            <section key={id} className={`${text} ${space} flex min-w-0 flex-col gap-4`}>
+              <h2 className="type-h3">From the gallery</h2>
+              <TrackedLink href={`${locale === 'no' ? '/no' : ''}/product/${galleryCard.slug}`} event="journal-to-product-click" eventData={{ article: articleSlug, product: galleryCard.slug }}>
+                <PrintCard product={galleryCard} sizes="(max-width: 833px) 100vw, (max-width: 1199px) 75vw, 624px" />
+              </TrackedLink>
+            </section>
+          );
+        }
         const product = (block.print_feature as { product?: PrintFeatureData } | undefined)?.product;
         if (!product) return null;
         return <ArticlePrintFeature key={id} print={product} locale={locale} className={`${text} ${space}`} />;
