@@ -1424,5 +1424,101 @@
     ],
     "created_time": "2026-10-24T19:18:19.516Z",
     "last_edited_time": "2026-10-25T12:00:00.000Z"
+  },
+  {
+    "id": "2da5bfb3-f16d-4593-9959-2623c4e3580b",
+    "name": "Folkstyre",
+    "slug": "democracy",
+    "description": "Folkstyre (Democracy in English) by Åsa Törnquist depicts a bicycle made up of small, colourful human figures against a pale yellow-green background. Signed and dated 2006. The artwork is Åsa’s interpretation of democracy, based on a play on words in Swedish. Folkstyre means “rule by the people”, while the word “styre” also means the handlebars of a bicycle.",
+    "category": "Illustrations",
+    "artist": "Åsa Törnquist",
+    "artistId": "13",
+    "brand": "",
+    "inStock": false,
+    "featured": false,
+    "published": false,
+    "review": true,
+    "image": "/images/products/democracy-paper-50x70-2026-11-26.png",
+    "secondaryImage": "/images/products/democracy-room-2026-11-26.avif",
+    "availableSizes": [
+      "50x70cm"
+    ],
+    "priceCategory": "Entry",
+    "productId": "65",
+    "recommendedProducts": [
+      "Texting You",
+      "Kopia"
+    ],
+    "unframedOnly": true,
+    "created_time": "2026-11-26T12:00:00.000Z",
+    "last_edited_time": "2026-11-26T12:00:00.000Z"
+  },
+  {
+    "id": "1d07d34e-f7f7-41fa-853b-289bc22e5306",
+    "name": "Texting You",
+    "slug": "texting-you",
+    "description": "Texting You by Åsa Törnquist is a black-and-white brush-and-ink drawing of a rabbit wearing round glasses. The artwork grew out of the excitement of getting to know someone. That little moment between sending a message and receiving a reply, filled with anticipation and the hope that what comes back will make you smile even more. But it could just as easily be about an everyday text, like “Can you pick up some milk?”",
+    "category": "Illustrations",
+    "artist": "Åsa Törnquist",
+    "artistId": "13",
+    "brand": "",
+    "inStock": false,
+    "featured": false,
+    "published": false,
+    "review": true,
+    "image": "/images/products/texting-you-paper-50x70-2026-11-26.png",
+    "secondaryImage": "/images/products/texting-you-vignette-2026-11-26.avif",
+    "availableSizes": [
+      "50x70cm"
+    ],
+    "priceCategory": "Entry",
+    "productId": "66",
+    "recommendedProducts": [
+      "Folkstyre",
+      "Kopia"
+    ],
+    "unframedOnly": true,
+    "created_time": "2026-11-26T12:00:00.000Z",
+    "last_edited_time": "2026-11-26T12:00:00.000Z"
+  },
+  {
+    "id": "f3a2c18c-2533-408f-b054-bd67665057a0",
+    "name": "Kopia",
+    "slug": "kopia",
+    "description": "The pattern is designed to offer something new to discover each time you look at it. Despite its title, Kopia is a reminder to be the original, not the copy, both in and outside the workplace.",
+    "category": "Illustrations",
+    "artist": "Åsa Törnquist",
+    "artistId": "13",
+    "brand": "",
+    "inStock": false,
+    "featured": false,
+    "published": false,
+    "review": true,
+    "image": "/images/products/kopia-paper-50x70-2026-11-26.png",
+    "secondaryImage": "/images/products/kopia-portrait-room-2026-11-26.avif",
+    "availableSizes": [
+      "50x70cm"
+    ],
+    "priceCategory": "Entry",
+    "productId": "67",
+    "recommendedProducts": [
+      "Folkstyre",
+      "Texting You"
+    ],
+    "unframedOnly": true,
+    "orientations": [
+      {
+        "id": "portrait",
+        "image": "/images/products/kopia-paper-50x70-2026-11-26.png",
+        "secondaryImage": "/images/products/kopia-portrait-room-2026-11-26.avif"
+      },
+      {
+        "id": "landscape",
+        "image": "/images/products/kopia-landscape-paper-70x50-2026-11-26.png",
+        "secondaryImage": "/images/products/kopia-landscape-vignette-2026-11-26.avif"
+      }
+    ],
+    "created_time": "2026-11-26T12:00:00.000Z",
+    "last_edited_time": "2026-11-26T12:00:00.000Z"
   }
 ]

@@ -22,7 +22,7 @@ async function scenesInUse(): Promise<string[]> {
 /** Where the print lands in a tile of this aspect, in the tile's own 0 to 1 coordinates. */
 function printInTile(src: string, tile: number, pad = 1, aspects: readonly number[] = TILE_ASPECTS) {
   const f0 = sceneFocus(src)!;
-  const f = { ...f0, w: f0.w * pad, h: f0.h * pad };
+  const f = { ...f0, w: f0.w * (f0.framePad ?? pad), h: f0.h * (f0.framePad ?? pad) };
   const [px, py] = scenePosition(src, aspects)!.split(' ').map(v => parseFloat(v) / 100);
   const winX = tile < f.ar ? tile / f.ar : 1;
   const winY = tile > f.ar ? f.ar / tile : 1;

@@ -13,6 +13,11 @@ export interface ArtistEditorial {
 }
 
 export const artistEditorial: Record<string, ArtistEditorial> = {
+  'asa-tornquist': {
+    heading: 'A bicycle, a rabbit and a repeating pattern',
+    para1: 'In [Folkstyre](/product/democracy), small figures become the wheels, frame and handlebars of a bicycle. The idea begins with a Swedish word: “styre” can mean both government and a bicycle’s handlebars. In [Texting You](/product/texting-you), a rabbit in round glasses holds the pause between sending a message and receiving a reply.',
+    para2: '[Kopia](/product/kopia) takes repetition as its starting point. Åsa invites you to look again and find something you missed the first time. The same pattern is arranged for portrait and landscape prints.',
+  },
   'markus-naarttijarvi': {
     heading: 'Light, water and quiet places',
     para1: 'A river seen through leaves, pines under a starry sky and a swan on misty water. These photographs move between open landscapes and quieter details, from a low sun over the forest to light falling through a cabin window.',
@@ -77,6 +82,7 @@ export const artistEditorial: Record<string, ArtistEditorial> = {
 // "Room · Dancer"), as a lib/shop-scenes.ts key. Any artist not listed opens on
 // the first of their prints that has a scene, and on no image if none does.
 export const artistHeroScene: Record<string, string> = {
+  'asa-tornquist': 'democracy',
   'simen-wahlqvist': 'slingshot',
   'emma-iben': 'pressure',
   // Patrik's approved vignettes are the room image (no shop scene); Mark picked Storm, 6 Oct 2026.

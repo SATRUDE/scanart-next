@@ -21,6 +21,8 @@ export interface SceneFocus {
   h: number;
   /** The scene's width / height. */
   ar: number;
+  /** Measured outer-frame / artwork ratio for scenes without a mount. */
+  framePad?: number;
   score: number | 'manual';
 }
 

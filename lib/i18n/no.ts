@@ -145,6 +145,7 @@ export const no = {
           'markus-naarttijarvi': 'Dokumentarfotograf fra Umeå, med langsiktige prosjekter om industri, natur og kultur i Nord-Sverige.',
           'patrik-wennerlund': 'Art director og fotograf fra Borås, med bilder som finner stille dramatikk i tåke, storm og den svenske vestkysten.',
           'emma-iben': 'Illustratør, grafisk designer og motion designer fra København, med melodramatiske, humoristiske tegninger som formidler følelsesmessige opplevelser.',
+          'asa-tornquist': 'Illustratør og designer i Stockholm. Under navnet Typ Åsa utforsker hun identitet, bevegelse og glede i tusjtegninger og mønstre.',
           'christina-hagerfors': 'Illustratør fra Sverige, nå bosatt i Frankrike, med inspirasjon fra farger, gamle trykk og bokomslag.',
         },
       },
@@ -946,6 +947,10 @@ export const no = {
       from: 'Karlstad, Sverige',
       bio: 'Christina Hägerfors er illustratør fra Sverige, nå bosatt i Frankrike, og har jobbet som illustratør siden hun tok en BA (Hons) ved London College of Communication. Hun henter inspirasjon fra farger, gamle trykk og bokomslag, og håper bildene hennes har et slags nostalgisk preg. Blant kundene hennes er The Guardian, The New York Times, The Observer og Time Out.',
     },
+    'asa-tornquist': {
+      location: 'Stockholm, Sverige',
+      bio: 'Åsa Törnquist er illustratør og designer i Stockholm og arbeider under navnet Typ Åsa. Hun jobber med illustrasjon, mønsterdesign, animasjon og keramikk, med identitet, bevegelse og glede som gjennomgående temaer. I arbeidene sine utforsker hun møtet mellom letthet og alvor, preget av egne erfaringer med alopeci. I 2022 begynte hun å snakke åpent om hårtapet. Det ble et vendepunkt som ga henne større kunstnerisk frihet. Filosofien hennes, Big Hair Energy, handler om friheten til å slutte å gjemme seg og motet til å ta plass. Med bakgrunn fra design, kommunikasjon og arrangementsledelse bygger hun nå opp sin egen kreative praksis.',
+    },
   } as Record<string, ArtistCopy>,
 
   // The product page's artist statement (lib/artist-statements.ts), each
@@ -960,6 +965,7 @@ export const no = {
     'markus-naarttijarvi': 'Langsiktige fotoprosjekter fra Nord-Sverige utforsker ensomhet, utholdenhet og tidens gang.',
     'patrik-wennerlund': 'Fotografiene hans finner stille dramatikk i tåke, storm og den svenske vestkysten.',
     'emma-iben': 'Melodramatiske, humoristiske tegninger som formidler følelsesmessige opplevelser.',
+    'asa-tornquist': 'Big Hair Energy handler om friheten til å slutte å gjemme seg og motet til å ta plass.',
     'christina-hagerfors': 'Hun håper bildene hennes har et slags nostalgisk preg.',
   } as Record<string, string>,
 
@@ -1014,6 +1020,11 @@ export const no = {
         'Uttrykket varierer, men sansen for farger går igjen. [Frukt & Grönt](/no/product/frukt-och-gront) samler grønt, rødt og gult på kjøkkenveggen, mens [Surfer with Orange Sun](/no/product/surfer-with-orange-sun) er tegnet med færre former og tydeligere fargeflater. [Creature Among Blue Leaves](/no/product/creature-among-blue-leaves) passer et roligere sted der det er tid til å se detaljene.',
     },
     // Norwegian translation by Peggy, 5 Oct 2026; reviewed for the go-live PR 7 Oct 2026, Mark to confirm.
+    'asa-tornquist': {
+      heading: 'En sykkel, en kanin og et mønster som gjentar seg',
+      para1: 'I [Folkstyre](/no/product/democracy) blir små figurer til hjul, ramme og styre på en sykkel. Ideen begynner med et svensk ordspill: «styre» kan bety både styring av et land og styret på en sykkel. I [Texting You](/no/product/texting-you) lar en kanin med runde briller oss dvele ved øyeblikket mellom en melding og et svar.',
+      para2: '[Kopia](/no/product/kopia) tar utgangspunkt i gjentakelse. Åsa inviterer deg til å se en gang til og oppdage noe du overså sist. Det samme mønsteret er arrangert for både stående og liggende trykk.',
+    },
     'emma-iben': {
       heading: 'Floker, vanskelige kropper og et tørt smil',
       para1:
@@ -1497,6 +1508,9 @@ export const no = {
       description:
         'Funny Mermaid av Christina Hägerfors plasserer en havfrue rett under vannflaten, der hun strekker seg opp mot duppen til en fisker på en brygge. Bak bryggen står et rødt naust. Over vannet er det en ferje, måker og en stor gul sol, under vannet fisk og rastermønster, i en palett holdt til blågrønt, gult, oransje og krem. «Jeg har hatt sans for havfruer og maritime motiver så lenge jeg kan huske», sier Christina. Her ville hun ha et retropreg og enkle farger.',
     },
+    'democracy': { description: 'Folkstyre av Åsa Törnquist viser en sykkel satt sammen av små, fargerike menneskefigurer på en lys gulgrønn bakgrunn. Signert og datert 2006. Verket er Åsas tolkning av demokrati og bygger på et svensk ordspill. «Folkstyre» betyr at folket styrer, mens «styre» også er styret på en sykkel.' },
+    'texting-you': { description: 'Texting You av Åsa Törnquist er en svart-hvit tusjtegning, utført med pensel, av en kanin med runde briller. Tegningen sprang ut av spenningen ved å bli kjent med noen. Det lille øyeblikket fra du sender en melding til du får svar, fullt av forventning og håp om at svaret får deg til å smile enda mer. Men det kan like gjerne dreie seg om en hverdagsmelding som «Kan du kjøpe melk?»' },
+    'kopia': { description: 'Mønsteret er laget for at du skal kunne oppdage noe nytt hver gang du ser på det. Til tross for tittelen er Kopia en påminnelse om å være originalen, ikke kopien, både på og utenfor arbeidsplassen.' },
     'mushroom-picking': {
       description:
         'Mushroom Picking av Christina Hägerfors sender en soppsanker i rød jakke løpende gjennom en høstskog, med kurv i hånden og en liten grå hund ved siden av. Rundt omkring er den mørke skogbunnen full av fluesopp, kantareller, bær, en hare, en rødstrupe på en stubbe, en meitemark og en maur. «Jeg ville lage en skog full av detaljer og moro, og for meg er en høstskog det beste», sier Christina. «Jeg elsker å plukke sopp, og jeg gjør det ikke ofte nok.»',
@@ -1521,6 +1535,8 @@ export const no = {
       soldOut: 'Utsolgt',
       selectSize: 'Velg størrelse',
       addToCart: 'Legg i kurven',
+      orientation: 'Retning',
+      orientationLabels: { portrait: 'Stående', landscape: 'Liggende' },
       frameLabels: {
         'no-frame': 'Uten ramme',
         wood: 'Tre',
