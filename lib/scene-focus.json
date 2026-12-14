@@ -1038,5 +1038,37 @@
     "h": 48.2,
     "score": "manual",
     "ar": 0.75
+  },
+  "/images/products/bridges-room-2026-12-14.avif": {
+    "x": 53.2,
+    "y": 26.2,
+    "w": 29.0,
+    "h": 28.8,
+    "score": 0.831,
+    "ar": 0.8003
+  },
+  "/images/products/harvest-room-2026-12-14.avif": {
+    "x": 53.2,
+    "y": 32.1,
+    "w": 31.0,
+    "h": 25.2,
+    "score": 0.951,
+    "ar": 0.8003
+  },
+  "/images/products/sheep-stare-room-2026-12-14.avif": {
+    "x": 52.3,
+    "y": 29.4,
+    "w": 27.9,
+    "h": 22.5,
+    "score": 0.963,
+    "ar": 0.8003
+  },
+  "/images/products/spring-rush-ii-room-2026-12-14.avif": {
+    "x": 52.1,
+    "y": 28.0,
+    "w": 32.9,
+    "h": 26.7,
+    "score": 0.968,
+    "ar": 0.8003
   }
 }

@@ -26,6 +26,7 @@ export const artistStatements: Record<string, string> = {
   'ishtar-backlund-dakhil': 'Her images move between closely observed details and imagined worlds.',
   // Markus's own About page, checked 28 September 2026:
   // https://www.naarttijarvi.com/about. Editorial summary, not a quotation.
+  'corey-hart': "Black-and-white landscapes made on film in the forests and fjords of Norway, developed and scanned at home in Oslo.",
   'markus-naarttijarvi': 'Long-term photographs of northern Sweden, exploring solitude, perseverance and the passage of time.',
   // data/artists.ts bio, its last sentence (from Emma's own application).
   'emma-iben': 'Melodramatic, humorous drawings that convey emotional experiences.',

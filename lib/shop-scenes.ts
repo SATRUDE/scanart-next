@@ -39,6 +39,10 @@ export const shopScenes: Record<string, ShopScene> = {
   // A second scene of a print is keyed "<print>--<name>": articles can use it,
   // and the article page reads the print from the part before "--".
   'vinkveld--dining': { image: '/images/products/vinkveld-room-dining-2026-09-26.avif', alt: 'Vinkveld by Sia Siamos framed above a dining table against a peach wall', width: 1122, height: 1402 },
+  'bridges': { image: '/images/products/bridges-room-2026-12-14.avif', alt: 'Bridges in a natural oak frame above a walnut shelf beside a reading chair', width: 1122, height: 1402, depictedPaperSize: { catalogSize: '40x50cm', widthCm: 40, heightCm: 50 } },
+  'spring-rush-ii': { image: '/images/products/spring-rush-ii-room-2026-12-14.avif', alt: 'Spring Rush II above an olive-green cabinet with a lamp and an open book', width: 1122, height: 1402, depictedPaperSize: { catalogSize: '50x50cm', widthCm: 50, heightCm: 50 } },
+  'sheep-stare': { image: '/images/products/sheep-stare-room-2026-12-14.avif', alt: 'Sheep Stare on a blue-grey wall beside a wooden dining table', width: 1122, height: 1402, depictedPaperSize: { catalogSize: '50x50cm', widthCm: 50, heightCm: 50 } },
+  'harvest': { image: '/images/products/harvest-room-2026-12-14.avif', alt: 'Harvest in an oak frame above a cushioned bench by a window', width: 1122, height: 1402, depictedPaperSize: { catalogSize: '50x50cm', widthCm: 50, heightCm: 50 } },
   // Markus Naarttijärvi's rooms.
   'through-the-willows': { image: '/images/products/through-the-willows-room-clean-rebuild-45x60-2026-09-28.avif', alt: 'Through the Willows above a black dining table with coffee, flowers, a cream rug and beige curtain.', width: 1122, height: 1402, depictedPaperSize: { catalogSize: '45x60cm', widthCm: 45, heightCm: 60 } },
   'pines-under-starlight': { image: '/images/products/pines-under-starlight-room-clean-rebuild-45x60-2026-09-28.avif', alt: 'Pines Under Starlight above a pine bed with green striped bedding, burgundy bedside stool, white lamp and pale woven rug.', width: 1121, height: 1403, depictedPaperSize: { catalogSize: '45x60cm', widthCm: 45, heightCm: 60 } },

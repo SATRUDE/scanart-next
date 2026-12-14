@@ -1,0 +1,48 @@
+{
+  "artist": "Corey Hart",
+  "source": "About Corey 2026.pages and print files supplied 12 December 2026; portrait R1-02678-004A.JPG. Instagram @coreyhartphoto.",
+  "review": "Private display only. Confirm the adapted bio, translations, descriptions, paper formats, Premium price band and room images before release.",
+  "prints": [
+    {
+      "title": "Bridges",
+      "slug": "bridges",
+      "file": "2019 Balestrand Intrepid FP4+ Corey Hart.tif",
+      "place": "Balestrand",
+      "year": 2019,
+      "camera": "Intrepid 4x5",
+      "film": "Ilford FP4+ 125",
+      "proposedPaper": "40x50cm"
+    },
+    {
+      "title": "Sheep Stare",
+      "slug": "sheep-stare",
+      "file": "2022_Balestrand_FP4+019 Corey Hart.tif",
+      "place": "Balestrand",
+      "year": 2022,
+      "camera": "Mamiya C220",
+      "film": "Ilford FP4+ 125",
+      "proposedPaper": "50x50cm"
+    },
+    {
+      "title": "Spring Rush II",
+      "slug": "spring-rush-ii",
+      "file": "2022_Balestrand_FP4+ 043 Corey Hart.tif",
+      "place": "Balestrand",
+      "year": 2022,
+      "camera": "Mamiya C220",
+      "film": "Ilford FP4+ 125",
+      "proposedPaper": "50x50cm"
+    },
+    {
+      "title": "Harvest",
+      "slug": "harvest",
+      "file": "2024_HP5400_009 Corey Hart.tif",
+      "place": "Norefjell",
+      "year": 2024,
+      "camera": "Mamiya C220",
+      "film": "Ilford HP5+ 400",
+      "proposedPaper": "50x50cm"
+    }
+  ],
+  "imageProvenance": "One new room per work, generated with the supplied photograph, the proposed studio frame and catalogue reference boards. The print openings were measured, fitted to the original image with the scene light and finished with the Mirrorless 35 mm look. Originals, prompts, source references and fit records are archived in the private 14 December Corey Hart image folder."
+}
