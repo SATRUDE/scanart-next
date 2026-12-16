@@ -1,33 +1,22 @@
+import { PrintOfferMetadata } from '@/components/v2/product/PrintOfferMetadata';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getShopProducts as getAllProducts, getShopProductBySlug as getProductBySlug } from '@/lib/products';
 import { collections } from '@/lib/collections';
 import { pickOtherArtistPrints, pickRelatedPrints } from '@/lib/related-prints';
 import { getArtistById } from '@/data/artists';
-import { getLowestProductPrices } from '@/lib/pricing';
 import { metaSnippet } from '@/lib/meta-snippet';
 import { productListingDetails } from '@/lib/product-listing-details';
 import { productImages } from '@/lib/product-image-alt';
-import { productImageLd } from '@/lib/licensable-image';
 import { BASE_URL, SITE_NAME, OG_LOCALE, TWITTER_SITE } from '@/lib/site';
 import { hreflangPair } from '@/lib/i18n';
 import { getCategoryLandingByCategory } from '@/lib/categories';
-import { getShopArtists as getPublishedArtists } from '@/lib/published-artists';
+import { artistsForShop } from '@/lib/published-artists';
 import { artistStatements } from '@/lib/artist-statements';
 import { productPageEn } from '@/lib/product-page-copy';
 import { getProductVideo } from '@/config/product-videos';
 import { ProductView } from '@/components/v2/product/ProductView';
-import { getOfferShippingRates } from '@/lib/server/offer-shipping';
-import { lowestPricedSize, offerPrice, offerShippingDetails, productReturnPolicy } from '@/lib/offer-structured-data';
-import { unframedOffer } from '@/lib/sale-promotion';
-import { isSaleOn } from '@/lib/server/sale-promotion';
 import { artistFactsFor } from '@/components/v2/product/artist-facts';
-
-// Regenerated at most every ten minutes, so the price in the structured data
-// (and the feed, app/product-feed.xml) follows GODJUL20 being switched on or
-// off in the store without a deploy. The visible price already follows it
-// live (LocalPrice); Google disapproves an offer whose markup disagrees.
-export const revalidate = 600;
 
 export async function generateStaticParams() {
   const products = await getAllProducts();
@@ -108,7 +97,8 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const shop = await getAllProducts();
+  const product = shop.find(p => p.slug === slug);
 
   if (!product) {
     notFound();
@@ -124,23 +114,11 @@ export default async function ProductPage({
   const landing = getCategoryLandingByCategory(product.category);
   // One read of the shop serves the artist facts, the artist's prints under
   // Add to basket and the other artists' row lower down (lib/related-prints.ts).
-  const shop = await getAllProducts();
   const artistProducts = artist ? shop.filter(p => p.artistId === artist.id) : [];
   const related = pickRelatedPrints(product, shop, collections);
   // The lower "More prints like this" row: other artists only (Mark, 26 Nov 2026).
   const others = pickOtherArtistPrints(product, shop, collections, related);
-  const exploreArtists = (await getPublishedArtists()).map(a => ({ slug: a.slug, name: a.name }));
-
-  // Delivery for one unframed print at the Offer's price, for the JSON-LD.
-  // The Offer is the unframed print at its lowest price, at the sale price
-  // while GODJUL20 is on, which is what the page shows. Delivery is judged on
-  // that price, as checkout judges free delivery after the discount.
-  const [shippingRates, saleOn] = await Promise.all([
-    getOfferShippingRates(lowestPricedSize(product)),
-    isSaleOn(),
-  ]);
-  const fullPrice = getLowestProductPrices(product).GBP;
-  const shownPrice = unframedOffer(fullPrice, saleOn).price;
+  const exploreArtists = artistsForShop(shop).map(a => ({ slug: a.slug, name: a.name }));
 
   return (
     <>
@@ -162,51 +140,7 @@ export default async function ProductPage({
         strings={productPageEn}
       />
 
-      {/* Product Open Graph tags for rich pins and link unfurls. Next's typed
-          Metadata API has no product og:type and its `other` field emits
-          name= rather than the property= that Open Graph needs, so these are
-          rendered directly and React hoists them into <head>. Values mirror
-          the Offer JSON-LD below (lowest price in GBP, the catalogue currency). */}
-      <meta property="og:type" content="product" />
-      <meta property="og:price:amount" content={String(shownPrice)} />
-      <meta property="og:price:currency" content="GBP" />
-      <meta property="product:price:amount" content={String(shownPrice)} />
-      <meta property="product:price:currency" content="GBP" />
-      <meta
-        property="product:availability"
-        content={product.inStock ? 'in stock' : 'out of stock'}
-      />
-
-      {/* JSON-LD structured data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: product.name,
-            ...(listingDetails ? { size: listingDetails.size, color: listingDetails.colour, material: listingDetails.material } : {}),
-            description: product.description,
-            // The print as an ImageObject carrying its licence metadata, plus
-            // the scene shot as a plain URL. Absolute either way: schema.org
-            // requires it and catalogue paths are site-relative.
-            image: productImageLd(product, `/product/${product.slug}`),
-            // brand is empty across the exported catalogue; the artist is the
-            // meaningful maker for an art print, expressed as brand + creator
-            brand: { '@type': 'Brand', name: product.artist || product.brand },
-            creator: { '@type': 'Person', name: product.artist || product.brand },
-            offers: {
-              '@type': 'Offer',
-              url: `${BASE_URL}/product/${product.slug}`,
-              availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-              ...offerPrice(fullPrice, saleOn),
-              itemCondition: 'https://schema.org/NewCondition',
-              hasMerchantReturnPolicy: productReturnPolicy(),
-              shippingDetails: offerShippingDetails(shownPrice, shippingRates),
-            },
-          }),
-        }}
-      />
+      <PrintOfferMetadata product={product} listingDetails={listingDetails} description={product.description} locale="en" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
