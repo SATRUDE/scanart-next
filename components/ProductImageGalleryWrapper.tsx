@@ -1,5 +1,6 @@
 'use client';
 
+import { PRINT_SIZES } from '@/lib/print-sizes';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { scenePosition } from '@/lib/scene-focus';
 import Image from 'next/image';
@@ -164,7 +165,7 @@ export const ProductImageGalleryWrapper: React.FC<ProductImageGalleryWrapperProp
                 // The image inside carries the alt, which is the button's name.
                 className="absolute inset-0 cursor-zoom-in"
               >
-                {renderMedia(m, i, '(max-width: 833px) 90vw, (max-width: 1199px) 50vw, 405px')}
+                {renderMedia(m, i, PRINT_SIZES)}
               </button>
             ) : (
               renderMedia(m, i, '405px')

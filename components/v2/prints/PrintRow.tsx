@@ -1,4 +1,4 @@
-import { TrackedLink } from '@/components/TrackedLink';
+import { PrintLink } from '@/components/PrintLink';
 import { PrintCard } from '@/components/PrintCard';
 import type { Product } from '@/contexts/CartContext';
 
@@ -56,7 +56,7 @@ export function PrintRow({
     >
       {products.map(p => (
         <li key={p.id} className="w-[240px] shrink-0 snap-start tab:w-auto">
-          <TrackedLink
+          <PrintLink
             className="block"
             event="related-product-click"
             eventData={{ from, to: p.slug, ...(placement ? { placement } : {}), ...(match ? { match: match(p) } : {}) }}
@@ -68,7 +68,7 @@ export function PrintRow({
               sizes="(max-width: 833px) 240px, (max-width: 1199px) 50vw, 405px"
               {...(outOfStockLabel ? { outOfStockLabel } : {})}
             />
-          </TrackedLink>
+          </PrintLink>
         </li>
       ))}
     </ul>

@@ -1,6 +1,7 @@
 import type React from 'react';
 import Link from 'next/link';
 import { TrackedLink } from '@/components/TrackedLink';
+import { PrintLink } from '@/components/PrintLink';
 import { scenePosition } from '@/lib/scene-focus';
 import Image from 'next/image';
 import { Breadcrumb, Hairline, SectionHeader, ContentSection, FactRow } from '@/components/v2/ui';
@@ -211,7 +212,7 @@ export function ArtistProfile(p: ArtistProfileProps) {
             <ul key={c} className="flex flex-col gap-10 tab:gap-band">
               {column.map(({ product, index }) => (
                 <li key={product.id}>
-                  <TrackedLink
+                  <PrintLink
                     href={p.t.productHref(product.slug)}
                     event="artist-print-click"
                     eventData={{ artist: p.slug, product: product.slug }}
@@ -226,7 +227,7 @@ export function ArtistProfile(p: ArtistProfileProps) {
                       outOfStockLabel={p.t.outOfStock}
                       locale={p.locale}
                     />
-                  </TrackedLink>
+                  </PrintLink>
                 </li>
               ))}
             </ul>
