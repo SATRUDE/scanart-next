@@ -16,7 +16,6 @@ import { getCategoryLandingByCategory } from '@/lib/categories';
 import { getShopArtists as getPublishedArtists } from '@/lib/published-artists';
 import { getProductVideo } from '@/config/product-videos';
 import { ProductView } from '@/components/v2/product/ProductView';
-import { getDeliveryGuide } from '@/lib/server/delivery-guide';
 import { getOfferShippingRates } from '@/lib/server/offer-shipping';
 import { lowestPricedSize, offerPrice, offerShippingDetails, productReturnPolicy } from '@/lib/offer-structured-data';
 import { unframedOffer } from '@/lib/sale-promotion';
@@ -114,8 +113,6 @@ export default async function NorwegianProductPage({
   const exploreArtists = (await getPublishedArtists()).map(a => ({ slug: a.slug, name: a.name }));
   const artistCopy = artist ? no.artists[artist.slug] : undefined;
 
-  // Delivery "from" prices, from the store checkout charges from.
-  const deliveryGuide = await getDeliveryGuide();
   // Delivery for one unframed print at the Offer's price, for the JSON-LD.
   const shippingRates = await getOfferShippingRates(lowestPricedSize(product));
   // The Offer is the unframed print at its lowest price, at the sale price
@@ -128,7 +125,6 @@ export default async function NorwegianProductPage({
   return (
     <>
       <ProductView
-        deliveryGuide={deliveryGuide}
         locale="no"
         product={product}
         images={images}

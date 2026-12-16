@@ -6,18 +6,16 @@ import { useCart, Product } from '@/contexts/CartContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getProductPrices } from '@/lib/pricing';
 import { frameOptions, getFramePrice } from '@/config/frame';
-import { worldwideFrom, formatDeliveryPrice, type DeliveryGuide } from '@/lib/delivery-guide';
-import { FREE_DELIVERY_THRESHOLD, formatFreeDeliveryAmount } from '@/config/free-delivery';
 import { track } from '@/lib/analytics';
 import { trackAdvertisingCart } from '@/lib/commerce-measurement';
-import { Button, Hairline } from '@/components/v2/ui';
+import { Button } from '@/components/v2/ui';
 import { useSalePromotion } from '@/contexts/SalePromotionContext';
 import { salePrices, salePromotionStrings } from '@/lib/sale-promotion';
 import { OPTION_PAD } from '@/components/v2/OptionTrack';
 import { sizeLabel } from '@/components/PrintCard';
 import { addButtonState } from '@/lib/basket-bar';
 
-const EN: ProductActionsStrings & { assurance: NonNullable<ProductActionsStrings['assurance']> } = {
+const EN: ProductActionsStrings = {
   size: 'Size',
   frame: 'Frame',
   decreaseQuantity: 'Decrease quantity',
@@ -31,25 +29,13 @@ const EN: ProductActionsStrings & { assurance: NonNullable<ProductActionsStrings
     black: 'Black',
     white: 'White',
   },
-  // Facts from data/help.ts ("How long will my order take?", "Can I return my
-  // order?", "What are your prints made of?"). {price} is the store's
-  // cheapest delivery for an unframed print outside the UK, in the buyer's
-  // currency (lib/server/delivery-guide.ts); the Delivery row says the exact
-  // amount is worked out at checkout.
-  assurance: {
-    free: 'Free delivery on orders of {amount} or more with no framed prints, to the UK, EU, Norway and US',
-    printed: 'Printed to order on 200gsm uncoated paper, made in 1–4 working days',
-    delivery: 'UK delivery 2–3 working days, worldwide from {price} unframed',
-    returns: '14 days to change your mind',
-  },
+
 };
 
 interface ProductActionsProps {
   product: Product;
   /** Localised labels; defaults to the English strings above. */
   strings?: ProductActionsStrings;
-  /** The store's "from" delivery prices, computed where the page renders. */
-  deliveryGuide: DeliveryGuide;
   /** The page's language, for how the price is written ("£4,50" in Norwegian). */
   locale?: 'en' | 'no';
 }
@@ -60,8 +46,7 @@ const SIZE_ORDER: Record<string, number> = {
 
 /**
  * The buying half of the V2 product panel (Figma 116:400): the Size and Frame
- * option groups (241:3726), Add to basket with the total in the button, and
- * the assurance lines (237:3729).
+ * option groups (241:3726) and Add to basket with the total in the button.
  *
  * The logic is the one this component has always had: sizes sorted and the
  * first selected by default, frame prices by size from config/frame.ts, the
@@ -75,8 +60,8 @@ const SIZE_ORDER: Record<string, number> = {
  * Both groups are shown even with one option (the Option group rule), as
  * native radio buttons so the choice is announced and arrow keys work.
  */
-export const ProductActions: React.FC<ProductActionsProps> = ({ product, strings, deliveryGuide, locale = 'en' }) => {
-  const t = { ...EN, ...strings, assurance: strings?.assurance ?? EN.assurance };
+export const ProductActions: React.FC<ProductActionsProps> = ({ product, strings, locale = 'en' }) => {
+  const t = { ...EN, ...strings };
   const { addToCart, state, toggleCart } = useCart();
   const { formatPrice, selectedCountry, euroCountry } = useLanguage();
   const quantity = 1;
@@ -169,23 +154,6 @@ export const ProductActions: React.FC<ProductActionsProps> = ({ product, strings
 
   const frameLabel = (id: string) => t.frameLabels?.[id] ?? frameOptions.find(f => f.id === id)?.name ?? id;
 
-  // "worldwide from £4.50 unframed": the store's cheapest delivery outside
-  // the UK, in the buyer's currency, from the same prices checkout charges.
-  const currency = selectedCountry.currency;
-  const deliveryLine = t.assurance.delivery.replace(
-    '{price}',
-    formatDeliveryPrice(worldwideFrom(deliveryGuide, currency), currency, locale),
-  );
-
-  // "Free delivery on orders of £100 or more with no framed prints, to the UK,
-  // EU, Norway and US": the first line, from the one rule
-  // (config/free-delivery.ts), in the buyer's currency. It names every
-  // condition because the product page cannot know the basket or address.
-  const freeLine = t.assurance.free.replace(
-    '{amount}',
-    formatFreeDeliveryAmount(FREE_DELIVERY_THRESHOLD[currency], currency),
-  );
-
   const optionCls = 'peer sr-only';
   // Each option carries its own hairline (.option-mark in globals.css): the old
   // one shrinks away, the new one grows in, and the reserved space means nothing jumps.
@@ -257,8 +225,7 @@ export const ProductActions: React.FC<ProductActionsProps> = ({ product, strings
 
       {/* The in-page button: tablet and desktop only (hidden tab:block). On a
           phone the basket bar below is the one add button, so the two never
-          show together; the flex gap closes up, so the assurance lines follow
-          the frame options directly. */}
+          show together. */}
       <div data-basket-main className="hidden p-[3px] tab:block">
         <Button
           onClick={() => handleAddToCart('main')}
@@ -301,14 +268,6 @@ export const ProductActions: React.FC<ProductActionsProps> = ({ product, strings
         </div>
       </div>
 
-      <ul className="flex flex-col gap-[6px] tab:gap-1">
-        {[freeLine, t.assurance.printed, deliveryLine, t.assurance.returns].map(line => (
-          <li key={line} className="flex items-start gap-[10px] type-caption tab:items-center tab:gap-tight">
-            <Hairline className="mt-[9px] tab:mt-0" />
-            <span>{line}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 };

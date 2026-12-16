@@ -1,7 +1,6 @@
 import React from 'react';
 import { TrackedLink } from '@/components/TrackedLink';
 import { ProductActions } from '@/components/ProductActions';
-import type { DeliveryGuide } from '@/lib/delivery-guide';
 import { ProductImageGalleryWrapper } from '@/components/ProductImageGalleryWrapper';
 import { PrintRow } from '@/components/v2/prints/PrintRow';
 import { relatedHeading, relatedMatch } from '@/lib/related-prints';
@@ -46,8 +45,6 @@ export interface ProductViewProps {
   strings: ProductPageStrings;
   galleryStrings?: GalleryStrings;
   actionsStrings?: ProductActionsStrings;
-  /** The store's "from" delivery prices (lib/server/delivery-guide.ts). */
-  deliveryGuide: DeliveryGuide;
   crossLinksStrings?: CrossLinksStrings;
   outOfStockLabel?: string;
 }
@@ -92,7 +89,6 @@ export function ProductView({
   strings: t,
   galleryStrings,
   actionsStrings,
-  deliveryGuide,
   crossLinksStrings,
   outOfStockLabel,
 }: ProductViewProps) {
@@ -192,7 +188,7 @@ export function ProductView({
             </div>
           )}
 
-          <ProductActions product={product} strings={actionsStrings} deliveryGuide={deliveryGuide} locale={locale} />
+          <ProductActions product={product} strings={actionsStrings} locale={locale} />
           <FeedbackIntercept placement="product" />
 
           {/* Phones: the three prints right under the buying controls, where
