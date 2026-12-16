@@ -1440,16 +1440,16 @@ export const no = {
         "En surfer balanserer over en turkis bølge med en klar oransje sol bak seg i denne illustrasjonen av Ishtar Bäcklund Dakhil. Utstrakte armer og et bøyd kne gir figuren en lett, balansert bevegelse. Mørke klær danner en tydelig form mot solen, mens hvitt skum bryter over den nedre delen av bildet. Et trykk av Ishtars håndmalte original.",
     },
     'bridges': {
-      description: "En gangbro krysser en steinete bekk nedenfor barskogen. Det hvite vannet tegner en vei mellom de mørke steinene i forgrunnen. Bak trærne stiger et lyst fjell. Corey Hart tok bildet i Balestrand i 2019 med et Intrepid 4x5 og Ilford FP4+ 125-film. Han fremkalte og skannet negativet selv.",
+      description: "Bridges ble tatt tre år før Spring Rush II og er et tidligere fotografi fra Harts arbeid rundt Balestrand. Gangbroen er et lite spor etter hvordan mennesker beveger seg i et landskap som ellers er formet av vann og stein.\n\nFotografert i Balestrand i 2019 med et Intrepid 4×5 på Ilford FP4+ 125-film.",
     },
     'sheep-stare': {
-      description: "Én sau ser mot kameraet mens de andre beiter. De lyse ryggene skiller seg ut mot det mørke gresset, og et smalt vannløp fører blikket innover mellom trærne. Corey Hart tok bildet i Balestrand i 2022 med et Mamiya C220 og Ilford FP4+ 125-film. Han fremkalte og skannet negativet selv.",
+      description: "Sheep Stare ble tatt i Balestrand samme år som Spring Rush II. Her ser én sau rett inn i kameraet, og det direkte blikket gir bildet nærheten til et portrett.\n\nFotografert i Balestrand i 2022 med et Mamiya C220 på Ilford FP4+ 125-film.",
     },
     'spring-rush-ii': {
-      description: "Vannet deler seg rundt mørke steiner og faller ned gjennom et bratt gjel. Det myke, hvite vannet møter den ru steinen, og tåken skjuler den øverste delen av fossen. Corey Hart tok bildet i Balestrand i 2022 med et Mamiya C220 og Ilford FP4+ 125-film. Han fremkalte og skannet negativet selv.",
+      description: "Spring Rush II er del av en serie Corey Hart arbeidet med over flere år rundt Balestrand. Hart lar fjellveggene på begge sider av gjelet være synlige, slik at vi får en følelse av fossens størrelse.\n\nFotografert i Balestrand i 2022 med et Mamiya C220 på Ilford FP4+ 125-film.",
     },
     'harvest': {
-      description: "En høy furu står tydelig mot snøen. Lenger bak forsvinner mindre trær gradvis inn i vinterdisen, til himmelen og bakken nesten har samme hvitfarge. Corey Hart tok bildet på Norefjell i 2024 med et Mamiya C220 og Ilford HP5+ 400-film. Han fremkalte og skannet negativet selv.",
+      description: "Harvest er tatt på Norefjell og er det lyseste av de fire fotografiene. Snøen og disen demper toneforskjellene, slik at avstanden mellom furutrærne gir bildet dybde.\n\nFotografert på Norefjell i 2024 med et Mamiya C220 på Ilford HP5+ 400-film.",
     },
     'through-the-willows': {
       description:
