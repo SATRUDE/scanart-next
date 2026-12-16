@@ -7,7 +7,7 @@ import { relatedHeading, relatedMatch } from '@/lib/related-prints';
 import { sizeLabel } from '@/components/v2/product/artist-facts';
 import { LandingCrossLinks } from '@/components/LandingCrossLinks';
 import { FeedbackIntercept } from '@/components/FeedbackIntercept';
-import { Breadcrumb, FactRow, Meta, Question, SectionHeader, TextLink } from '@/components/v2/ui';
+import { Breadcrumb, FactRow, Question, SectionHeader, TextLink } from '@/components/v2/ui';
 import { ProductReadMore } from '@/components/v2/product/ReadMore';
 import { LocalPrice } from '@/components/v2/product/LocalPrice';
 import type { Product } from '@/contexts/CartContext';
@@ -137,9 +137,7 @@ export function ProductView({
               items={[
                 { label: t.breadcrumbHome, href: prefix || '/' },
                 { label: t.breadcrumbPrints, href: `${prefix}/products` },
-                // The print's name is the H1 right below, so the visible trail
-                // stops at its parent (Mark, 2026-09-26). The BreadcrumbList
-                // JSON-LD keeps all three steps.
+                ...(categoryLink ? [{ label: categoryLabel, href: categoryLink.href }] : []),
               ]}
             />
             <div className="flex flex-col gap-1">
@@ -148,25 +146,16 @@ export function ProductView({
                 {/* The lowest price is always the smallest unframed print, so the sale applies. */}
                 <LocalPrice prices={getLowestProductPrices(product)} euro={euroByCountry(country => getLowestProductPrices(product, country).EUR)} sale locale={locale} />
               </p>
-              <Meta
-                className="type-small"
-                items={[
-                  artistHref ? (
-                    <TrackedLink key="a" event="artist-link-click" eventData={{ artist: artist?.slug }} href={artistHref} className="transition-colors hover:text-brand">
+              {artistName && (
+                <p className="type-small">
+                  {locale === 'no' ? 'Av ' : 'By '}
+                  {artistHref ? (
+                    <TrackedLink event="artist-link-click" eventData={{ artist: artist?.slug }} href={artistHref} className="transition-colors hover:text-brand">
                       {artistName}
                     </TrackedLink>
-                  ) : (
-                    artistName
-                  ),
-                  categoryLink ? (
-                    <TrackedLink key="c" event="category-link-click" eventData={{ from: product.slug, to: categoryLink.href }} href={categoryLink.href} className="transition-colors hover:text-brand">
-                      {categoryLabel}
-                    </TrackedLink>
-                  ) : (
-                    categoryLabel
-                  ),
-                ]}
-              />
+                  ) : artistName}
+                </p>
+              )}
             </div>
           </div>
 
