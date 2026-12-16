@@ -132,11 +132,13 @@ export default async function ProductPage({
   const exploreArtists = (await getPublishedArtists()).map(a => ({ slug: a.slug, name: a.name }));
 
   // Delivery for one unframed print at the Offer's price, for the JSON-LD.
-  const shippingRates = await getOfferShippingRates(lowestPricedSize(product));
   // The Offer is the unframed print at its lowest price, at the sale price
   // while GODJUL20 is on, which is what the page shows. Delivery is judged on
   // that price, as checkout judges free delivery after the discount.
-  const saleOn = await isSaleOn();
+  const [shippingRates, saleOn] = await Promise.all([
+    getOfferShippingRates(lowestPricedSize(product)),
+    isSaleOn(),
+  ]);
   const fullPrice = getLowestProductPrices(product).GBP;
   const shownPrice = unframedOffer(fullPrice, saleOn).price;
 
