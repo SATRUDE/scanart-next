@@ -125,7 +125,11 @@ export function ProductView({
         items={[
           { label: t.breadcrumbHome, href: prefix || '/' },
           { label: t.breadcrumbPrints, href: `${prefix}/products` },
-          ...(categoryLink ? [{ label: categoryLabel, href: categoryLink.href }] : []),
+          ...(categoryLink ? [{
+            label: categoryLabel,
+            href: categoryLink.href,
+            tracking: { event: 'category-link-click', eventData: { from: product.slug, to: categoryLink.href } },
+          }] : []),
         ]}
       />
       <div className="page-grid gap-y-6 tab:gap-y-band">
@@ -141,11 +145,11 @@ export function ProductView({
 
         <div className="col-span-full flex flex-col gap-group tab:col-span-6 desk:col-span-4">
           <div className="flex flex-col gap-1">
-              <h1 className="type-h1 tab:type-h3">{product.name}</h1>
-              <p className="type-body">
+            <h1 className="type-h1 tab:type-h3">{product.name}</h1>
+            <p className="type-body">
                 {/* The lowest price is always the smallest unframed print, so the sale applies. */}
                 <LocalPrice prices={getLowestProductPrices(product)} euro={euroByCountry(country => getLowestProductPrices(product, country).EUR)} sale locale={locale} />
-              </p>
+            </p>
           </div>
 
           {/* 15 px and two lines on every screen: 18 px on phones pushed Add to basket
@@ -185,7 +189,7 @@ export function ProductView({
               <p>{t.returnsBody}</p>
               <p>
                 <TextLink href={deliveryHref} size="body">{t.deliveryLink}</TextLink>
-              </p>
+            </p>
             </Question>
             {artist && artistHref && (
               <Question question={fill(t.questions.about, { name: artist.name })} size="small" as="h2">

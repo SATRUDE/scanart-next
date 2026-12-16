@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { chromeAria } from '@/lib/i18n';
+import { TrackedLink } from '@/components/TrackedLink';
 
 /*
  * V2 primitives, one per Figma master (Design system page, Masters band).
@@ -108,7 +109,7 @@ export function TextLink({
 }
 
 /** Breadcrumb 237:3712: Caption, hairline between. Visible and linked; pair it with BreadcrumbList JSON-LD. */
-export function Breadcrumb({ items, locale = 'en', className = '' }: Cls & { items: { label: string; href?: string }[]; locale?: 'en' | 'no' }) {
+export function Breadcrumb({ items, locale = 'en', className = '' }: Cls & { items: { label: string; href?: string; tracking?: { event: string; eventData?: Record<string, unknown> } }[]; locale?: 'en' | 'no' }) {
   return (
     <nav aria-label={chromeAria[locale].landmarks.breadcrumb} className={className}>
       <ol className="flex flex-wrap items-center gap-[6px] type-caption">
@@ -116,7 +117,11 @@ export function Breadcrumb({ items, locale = 'en', className = '' }: Cls & { ite
           <li key={i} className="flex items-center gap-[6px]">
             {i > 0 && <Hairline />}
             {item.href ? (
-              <Link href={item.href} className="transition-colors hover:text-brand">{item.label}</Link>
+              item.tracking ? (
+                <TrackedLink href={item.href} {...item.tracking} className="transition-colors hover:text-brand">{item.label}</TrackedLink>
+              ) : (
+                <Link href={item.href} className="transition-colors hover:text-brand">{item.label}</Link>
+              )
             ) : (
               <span aria-current="page">{item.label}</span>
             )}
