@@ -19,6 +19,9 @@ import { euroByCountry, getLowestProductPrices, type CurrencyPrices } from '@/li
 import type { CrossLinksStrings, ProductActionsStrings } from '@/lib/i18n';
 import { fill, type GalleryStrings, type ProductPageStrings } from '@/lib/product-page-copy';
 
+// Edition type is confirmed for these four works; it is not a catalogue-wide default.
+const OPEN_EDITION_SLUGS = new Set(['hummer-og-vin', 'hyttefrokost', 'morgenlevering', 'vinkveld']);
+
 export interface ProductViewProps {
   locale: 'en' | 'no';
   product: Product;
@@ -173,11 +176,20 @@ export function ProductView({
 
           {/* 15 px and two lines on every screen: 18 px on phones pushed Add to basket
               too far down (Mark, 2026-11-11). */}
-          {(description || listingSummary) && (
-            <ProductReadMore moreLabel={t.readMore} lessLabel={t.readLess} className="type-small">
-              {description && <p>{description}</p>}
-              {listingSummary && <p>{listingSummary}</p>}
-            </ProductReadMore>
+          {(description || listingSummary || OPEN_EDITION_SLUGS.has(product.slug)) && (
+            <div className="flex flex-col gap-3">
+              {OPEN_EDITION_SLUGS.has(product.slug) && (
+                <p className="type-small">
+                  {locale === 'no' ? 'Trykket utgis i åpent opplag.' : 'This print is an open edition.'}
+                </p>
+              )}
+              {(description || listingSummary) && (
+                <ProductReadMore moreLabel={t.readMore} lessLabel={t.readLess} className="type-small">
+                  {description && <p>{description}</p>}
+                  {listingSummary && <p>{listingSummary}</p>}
+                </ProductReadMore>
+              )}
+            </div>
           )}
 
           <ProductActions product={product} strings={actionsStrings} deliveryGuide={deliveryGuide} locale={locale} />
