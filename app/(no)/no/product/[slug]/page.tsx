@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getShopProducts as getAllProducts, getShopProductBySlug as getProductBySlug } from '@/lib/products';
@@ -113,16 +114,6 @@ export default async function NorwegianProductPage({
   const exploreArtists = (await getPublishedArtists()).map(a => ({ slug: a.slug, name: a.name }));
   const artistCopy = artist ? no.artists[artist.slug] : undefined;
 
-  // Delivery for one unframed print at the Offer's price, for the JSON-LD.
-  // The Offer is the unframed print at its lowest price, at the sale price
-  // while GODJUL20 is on, which is what the page shows. Delivery is judged on
-  // that price, as checkout judges free delivery after the discount.
-  const [shippingRates, saleOn] = await Promise.all([
-    getOfferShippingRates(lowestPricedSize(product)),
-    isSaleOn(),
-  ]);
-  const fullPrice = getLowestProductPrices(product).GBP;
-  const shownPrice = unframedOffer(fullPrice, saleOn).price;
 
   return (
     <>
@@ -152,6 +143,45 @@ export default async function NorwegianProductPage({
         outOfStockLabel={no.shared.outOfStock}
       />
 
+      {/* The product body can stream before the display-only offer data. */}
+      <Suspense fallback={null}>
+        <PrintOfferMetadata product={product} listingDetails={listingDetails} description={description} />
+      </Suspense>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: no.shared.home, item: `${BASE_URL}/no` },
+              { '@type': 'ListItem', position: 2, name: t.breadcrumbPrints, item: `${BASE_URL}/no/products` },
+              { '@type': 'ListItem', position: 3, name: product.name, item: `${BASE_URL}/no/product/${product.slug}` },
+            ],
+          }),
+        }}
+      />
+    </>
+  );
+}
+
+async function PrintOfferMetadata({ product, listingDetails, description }: {
+  product: NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
+  listingDetails: ReturnType<typeof productListingDetails>;
+  description: string;
+}) {
+  // Delivery for one unframed print at the Offer's price, for the JSON-LD.
+  // The Offer is the unframed print at its lowest price, at the sale price
+  // while GODJUL20 is on, which is what the page shows. Delivery is judged on
+  // that price, as checkout judges free delivery after the discount.
+  const [shippingRates, saleOn] = await Promise.all([
+    getOfferShippingRates(lowestPricedSize(product)),
+    isSaleOn(),
+  ]);
+  const fullPrice = getLowestProductPrices(product).GBP;
+  const shownPrice = unframedOffer(fullPrice, saleOn).price;
+  return (
+    <>
       {/* Product Open Graph tags, rendered directly because Next's typed
           Metadata API has no product og:type and its `other` field emits
           name= rather than property=. Values mirror the Offer JSON-LD below
@@ -192,20 +222,6 @@ export default async function NorwegianProductPage({
               hasMerchantReturnPolicy: productReturnPolicy(),
               shippingDetails: offerShippingDetails(shownPrice, shippingRates),
             },
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: no.shared.home, item: `${BASE_URL}/no` },
-              { '@type': 'ListItem', position: 2, name: t.breadcrumbPrints, item: `${BASE_URL}/no/products` },
-              { '@type': 'ListItem', position: 3, name: product.name, item: `${BASE_URL}/no/product/${product.slug}` },
-            ],
           }),
         }}
       />
