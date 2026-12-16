@@ -44,5 +44,19 @@
       "proposedPaper": "50x50cm"
     }
   ],
-  "imageProvenance": "One new room per work, generated with the supplied photograph, the proposed studio frame and catalogue reference boards. The print openings were measured, fitted to the original image with the scene light and finished with the Mirrorless 35 mm look. Originals, prompts, source references and fit records are archived in the private 14 December Corey Hart image folder."
+  "imageProvenance": "One new room per work, generated with the supplied photograph, the proposed studio frame and catalogue reference boards. The print openings were measured, fitted to the original image with the scene light and finished with the Mirrorless 35 mm look. Originals, prompts, source references and fit records are archived in the private 14 December Corey Hart image folder.",
+  "roomRevision": {
+    "source": "Rooms from 81051c0. The three square prints use the full photographs from public/images/artworks with room-specific light. Bridges retains the previous fitted photograph and oak frame, scaled together above the shelves.",
+    "canvasPx": [
+      1122,
+      1402
+    ],
+    "outerWidthsPx": {
+      "spring-rush-ii": 382,
+      "harvest": 374,
+      "sheep-stare": 376,
+      "bridges": 320
+    },
+    "bridges": "40 × 50 cm paper modelled at 308 × 385 px before rail overlap. The flat shows thin white side strips and the room shows no strips. Confirm production trim before changing the fit. No print files changed."
+  }
 }
