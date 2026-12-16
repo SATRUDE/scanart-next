@@ -1318,13 +1318,13 @@ export const no = {
     },
     'hummer-og-vin': {
       description:
-        'Hummer og Vin av Sia Siamos ser rett ned på et sommerbord: en hel hummer på et blått fat, sitroner, kvisttomater og glass med rødvin. Hender strekker seg inn fra kantene, stearinlys heller i vennlige vinkler, og druer og gulrøtter trenger seg sammen på den grønne duken, alt malt løst nok til at scenen føles midt i en samtale. Trykket holder nøyaktig det tittelen lover: en lang, raus kveld, fanget midt i skålen.',
+        'Hummer og Vin av Sia Siamos ser rett ned på et sommerbord: en hel hummer på et blått fat, sitroner, kvisttomater og glass med rødvin. Hender strekker seg inn fra kantene, stearinlys heller i vennlige vinkler, og druer og gulrøtter trenger seg sammen på den grønne duken, alt malt løst nok til at scenen føles midt i en samtale. Trykket holder nøyaktig det tittelen lover: en lang, raus kveld, fanget midt i skålen. Trykket utgis i åpent opplag.',
       buyerDescription:
         'Hummer, sitroner og rødvin på et fullt sommerbord, malt midt i samtalen. Kjøp Hummer og Vin innrammet i tre, svart eller hvit, eller uten ramme.',
     },
     hyttefrokost: {
       description:
-        'Hyttefrokost av Sia Siamos stabler modne tomater, druer og en vannkaraffel mot grønne kjøkkenfliser, tegnet i djerve, glade farger. Tegningen har nøyaktig den ferieroen tittelen lover: store tomater i haug på et stripet brett, cherrytomater strødd utover et lilla bord, en gulrutet duk kastet ned heller enn lagt. Hver kontur er rask og selvsikker, nærmere en side i en skissebok enn et formelt stilleben.',
+        'Hyttefrokost av Sia Siamos stabler modne tomater, druer og en vannkaraffel mot grønne kjøkkenfliser, tegnet i djerve, glade farger. Tegningen har nøyaktig den ferieroen tittelen lover: store tomater i haug på et stripet brett, cherrytomater strødd utover et lilla bord, en gulrutet duk kastet ned heller enn lagt. Hver kontur er rask og selvsikker, nærmere en side i en skissebok enn et formelt stilleben. Trykket utgis i åpent opplag.',
     },
     'mean-snothing': {
       description:
@@ -1332,7 +1332,7 @@ export const no = {
     },
     morgenlevering: {
       description:
-        'Morgenlevering av Sia Siamos maler et frokostbord i full gang: kaffe på presskanne, croissanter på en rutet duk, rosa nelliker i en rød vase. Morgenlyset faller inn gjennom vinduet på et varmt terrakottabord fullt av kopper, skåret brød og en vannkaraffel, alt vippet mot deg som om du nettopp har trukket fram en stol. Hele bordet føles nyankommet, akkurat som tittelen lover.',
+        'Morgenlevering av Sia Siamos maler et frokostbord i full gang: kaffe på presskanne, croissanter på en rutet duk, rosa nelliker i en rød vase. Morgenlyset faller inn gjennom vinduet på et varmt terrakottabord fullt av kopper, skåret brød og en vannkaraffel, alt vippet mot deg som om du nettopp har trukket fram en stol. Hele bordet føles nyankommet, akkurat som tittelen lover. Trykket utgis i åpent opplag.',
     },
     morgenstrekk: {
       description:
@@ -1350,7 +1350,7 @@ export const no = {
     },
     vinkveld: {
       description:
-        'Vinkveld av Sia Siamos maler en vinkveld i tykke, blanke strøk: et glass rødvin, grønne oliven, mørke druer og kvisttomater mot rutede fliser. En flaske står i forgrunnen med korken allerede på avveie, og det sier deg hvor kvelden er på vei. Penselarbeidet er enig med tittelen, tykkere og mer stemningsfullt enn de andre bordscenene til Siamos, med de rutede flisene som løser seg opp i løse strøk bak. Ett for en kjøkken- eller spisestuevegg.',
+        'Vinkveld av Sia Siamos maler en vinkveld i tykke, blanke strøk: et glass rødvin, grønne oliven, mørke druer og kvisttomater mot rutede fliser. En flaske står i forgrunnen med korken allerede på avveie, og det sier deg hvor kvelden er på vei. Penselarbeidet er enig med tittelen, tykkere og mer stemningsfullt enn de andre bordscenene til Siamos, med de rutede flisene som løser seg opp i løse strøk bak. Ett for en kjøkken- eller spisestuevegg. Trykket utgis i åpent opplag.',
     },
     'sunday-brunch': {
       description:
