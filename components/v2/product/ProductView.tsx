@@ -1,14 +1,13 @@
 import React from 'react';
 import { TrackedLink } from '@/components/TrackedLink';
 import { ProductActions } from '@/components/ProductActions';
-import type { DeliveryGuide } from '@/lib/delivery-guide';
 import { ProductImageGalleryWrapper } from '@/components/ProductImageGalleryWrapper';
 import { PrintRow } from '@/components/v2/prints/PrintRow';
 import { relatedHeading, relatedMatch } from '@/lib/related-prints';
 import { sizeLabel } from '@/components/v2/product/artist-facts';
 import { LandingCrossLinks } from '@/components/LandingCrossLinks';
 import { FeedbackIntercept } from '@/components/FeedbackIntercept';
-import { Breadcrumb, FactRow, Meta, Question, SectionHeader, TextLink } from '@/components/v2/ui';
+import { Breadcrumb, FactRow, Question, SectionHeader, TextLink } from '@/components/v2/ui';
 import { ProductReadMore } from '@/components/v2/product/ReadMore';
 import { LocalPrice } from '@/components/v2/product/LocalPrice';
 import type { Product } from '@/contexts/CartContext';
@@ -46,8 +45,6 @@ export interface ProductViewProps {
   strings: ProductPageStrings;
   galleryStrings?: GalleryStrings;
   actionsStrings?: ProductActionsStrings;
-  /** The store's "from" delivery prices (lib/server/delivery-guide.ts). */
-  deliveryGuide: DeliveryGuide;
   crossLinksStrings?: CrossLinksStrings;
   outOfStockLabel?: string;
 }
@@ -92,7 +89,6 @@ export function ProductView({
   strings: t,
   galleryStrings,
   actionsStrings,
-  deliveryGuide,
   crossLinksStrings,
   outOfStockLabel,
 }: ProductViewProps) {
@@ -122,7 +118,20 @@ export function ProductView({
       </section>
     );
   return (
-    <div className="page-x tab:pt-8">
+    <div className="page-x pt-4 tab:pt-8">
+      <Breadcrumb
+        className="mb-4 tab:mb-5"
+        locale={locale}
+        items={[
+          { label: t.breadcrumbHome, href: prefix || '/' },
+          { label: t.breadcrumbPrints, href: `${prefix}/products` },
+          ...(categoryLink ? [{
+            label: categoryLabel,
+            href: categoryLink.href,
+            tracking: { event: 'category-link-click', eventData: { from: product.slug, to: categoryLink.href } },
+          }] : []),
+        ]}
+      />
       <div className="page-grid gap-y-6 tab:gap-y-band">
         <div className="col-span-full desk:col-span-8">
           <ProductImageGalleryWrapper
@@ -135,43 +144,12 @@ export function ProductView({
         </div>
 
         <div className="col-span-full flex flex-col gap-group tab:col-span-6 desk:col-span-4">
-          <div className="flex flex-col gap-4">
-            <Breadcrumb
-              locale={locale}
-              items={[
-                { label: t.breadcrumbHome, href: prefix || '/' },
-                { label: t.breadcrumbPrints, href: `${prefix}/products` },
-                // The print's name is the H1 right below, so the visible trail
-                // stops at its parent (Mark, 2026-09-26). The BreadcrumbList
-                // JSON-LD keeps all three steps.
-              ]}
-            />
-            <div className="flex flex-col gap-1">
-              <h1 className="type-h1 tab:type-h3">{product.name}</h1>
-              <p className="type-body">
+          <div className="flex flex-col gap-1">
+            <h1 className="type-h1 tab:type-h3">{product.name}</h1>
+            <p className="type-body">
                 {/* The lowest price is always the smallest unframed print, so the sale applies. */}
                 <LocalPrice prices={getLowestProductPrices(product)} euro={euroByCountry(country => getLowestProductPrices(product, country).EUR)} sale locale={locale} />
-              </p>
-              <Meta
-                className="type-small"
-                items={[
-                  artistHref ? (
-                    <TrackedLink key="a" event="artist-link-click" eventData={{ artist: artist?.slug }} href={artistHref} className="transition-colors hover:text-brand">
-                      {artistName}
-                    </TrackedLink>
-                  ) : (
-                    artistName
-                  ),
-                  categoryLink ? (
-                    <TrackedLink key="c" event="category-link-click" eventData={{ from: product.slug, to: categoryLink.href }} href={categoryLink.href} className="transition-colors hover:text-brand">
-                      {categoryLabel}
-                    </TrackedLink>
-                  ) : (
-                    categoryLabel
-                  ),
-                ]}
-              />
-            </div>
+            </p>
           </div>
 
           {/* 15 px and two lines on every screen: 18 px on phones pushed Add to basket
@@ -192,7 +170,7 @@ export function ProductView({
             </div>
           )}
 
-          <ProductActions product={product} strings={actionsStrings} deliveryGuide={deliveryGuide} locale={locale} />
+          <ProductActions product={product} strings={actionsStrings} locale={locale} />
           <FeedbackIntercept placement="product" />
 
           {/* Phones: the three prints right under the buying controls, where
@@ -211,7 +189,7 @@ export function ProductView({
               <p>{t.returnsBody}</p>
               <p>
                 <TextLink href={deliveryHref} size="body">{t.deliveryLink}</TextLink>
-              </p>
+            </p>
             </Question>
             {artist && artistHref && (
               <Question question={fill(t.questions.about, { name: artist.name })} size="small" as="h2">

@@ -17,7 +17,6 @@ import { artistStatements } from '@/lib/artist-statements';
 import { productPageEn } from '@/lib/product-page-copy';
 import { getProductVideo } from '@/config/product-videos';
 import { ProductView } from '@/components/v2/product/ProductView';
-import { getDeliveryGuide } from '@/lib/server/delivery-guide';
 import { getOfferShippingRates } from '@/lib/server/offer-shipping';
 import { lowestPricedSize, offerPrice, offerShippingDetails, productReturnPolicy } from '@/lib/offer-structured-data';
 import { unframedOffer } from '@/lib/sale-promotion';
@@ -132,21 +131,20 @@ export default async function ProductPage({
   const others = pickOtherArtistPrints(product, shop, collections, related);
   const exploreArtists = (await getPublishedArtists()).map(a => ({ slug: a.slug, name: a.name }));
 
-  // Delivery "from" prices, from the store checkout charges from.
-  const deliveryGuide = await getDeliveryGuide();
   // Delivery for one unframed print at the Offer's price, for the JSON-LD.
-  const shippingRates = await getOfferShippingRates(lowestPricedSize(product));
   // The Offer is the unframed print at its lowest price, at the sale price
   // while GODJUL20 is on, which is what the page shows. Delivery is judged on
   // that price, as checkout judges free delivery after the discount.
-  const saleOn = await isSaleOn();
+  const [shippingRates, saleOn] = await Promise.all([
+    getOfferShippingRates(lowestPricedSize(product)),
+    isSaleOn(),
+  ]);
   const fullPrice = getLowestProductPrices(product).GBP;
   const shownPrice = unframedOffer(fullPrice, saleOn).price;
 
   return (
     <>
       <ProductView
-        deliveryGuide={deliveryGuide}
         locale="en"
         product={product}
         images={images}
