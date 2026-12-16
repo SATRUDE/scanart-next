@@ -118,7 +118,16 @@ export function ProductView({
       </section>
     );
   return (
-    <div className="page-x tab:pt-8">
+    <div className="page-x pt-4 tab:pt-8">
+      <Breadcrumb
+        className="mb-4 tab:mb-5"
+        locale={locale}
+        items={[
+          { label: t.breadcrumbHome, href: prefix || '/' },
+          { label: t.breadcrumbPrints, href: `${prefix}/products` },
+          ...(categoryLink ? [{ label: categoryLabel, href: categoryLink.href }] : []),
+        ]}
+      />
       <div className="page-grid gap-y-6 tab:gap-y-band">
         <div className="col-span-full desk:col-span-8">
           <ProductImageGalleryWrapper
@@ -131,32 +140,12 @@ export function ProductView({
         </div>
 
         <div className="col-span-full flex flex-col gap-group tab:col-span-6 desk:col-span-4">
-          <div className="flex flex-col gap-4">
-            <Breadcrumb
-              locale={locale}
-              items={[
-                { label: t.breadcrumbHome, href: prefix || '/' },
-                { label: t.breadcrumbPrints, href: `${prefix}/products` },
-                ...(categoryLink ? [{ label: categoryLabel, href: categoryLink.href }] : []),
-              ]}
-            />
-            <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
               <h1 className="type-h1 tab:type-h3">{product.name}</h1>
               <p className="type-body">
                 {/* The lowest price is always the smallest unframed print, so the sale applies. */}
                 <LocalPrice prices={getLowestProductPrices(product)} euro={euroByCountry(country => getLowestProductPrices(product, country).EUR)} sale locale={locale} />
               </p>
-              {artistName && (
-                <p className="type-small">
-                  {locale === 'no' ? 'Av ' : 'By '}
-                  {artistHref ? (
-                    <TrackedLink event="artist-link-click" eventData={{ artist: artist?.slug }} href={artistHref} className="transition-colors hover:text-brand">
-                      {artistName}
-                    </TrackedLink>
-                  ) : artistName}
-                </p>
-              )}
-            </div>
           </div>
 
           {/* 15 px and two lines on every screen: 18 px on phones pushed Add to basket
