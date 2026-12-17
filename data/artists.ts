@@ -127,6 +127,14 @@ export const artists: Artist[] = [
     // Portrait supplied by Christina 30 Sep 2026. No photographer credit given, so none shown.
     image: '/images/artists/christina-hagerfors.png',
   },
+  {
+    id: '14',
+    name: 'Corey Hart',
+    slug: 'corey-hart',
+    location: 'Oslo, Norway',
+    bio: "Corey Hart is an American photographer based in Oslo. He trained in the United States and Germany and photographed remote places in Central Asia, East Africa and Europe. Over the past fifteen years he has worked in black and white with vintage medium- and large-format film cameras. His current series grew out of years exploring the forests and fjords around Balestrand. He develops the film at home and scans the negatives himself.",
+    image: '/images/artists/corey-hart.webp',
+  },
 ];
 
 export const getArtistById = (id: string) => {

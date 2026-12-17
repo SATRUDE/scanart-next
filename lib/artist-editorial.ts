@@ -13,6 +13,11 @@ export interface ArtistEditorial {
 }
 
 export const artistEditorial: Record<string, ArtistEditorial> = {
+  'corey-hart': {
+    heading: "Water, rock and winter light",
+    para1: "In [Bridges](/product/bridges), a narrow footbridge crosses the rushing water below a wooded slope. Hart returned to Balestrand with a square-format Mamiya to photograph a waterfall in [Spring Rush II](/product/spring-rush-ii). Seen together, the pictures take the eye from the scale of the valley to the way water splits around a single rock.",
+    para2: "In [Sheep Stare](/product/sheep-stare), one animal faces the lens while the others graze among dark grasses. Two years later at Norefjell, Hart photographed pines in a field of snow. [Harvest](/product/harvest) is the lightest print in the group. The distant trees nearly disappear into the sky.",
+  },
   'markus-naarttijarvi': {
     heading: 'Light, water and quiet places',
     para1: 'A river seen through leaves, pines under a starry sky and a swan on misty water. These photographs move between open landscapes and quieter details, from a low sun over the forest to light falling through a cabin window.',

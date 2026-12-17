@@ -142,6 +142,7 @@ export const no = {
           'hedvig-wallin': 'Illustratør fra Göteborg som låner fra naivismen: enkle former, skjevt perspektiv, detaljer overalt.',
           'mikko-saarainen': 'Illustratør, barnebokforfatter og tegneserieskaper fra Lahti: kraftig strek, flate farger, detaljer helt ut i kantene.',
           'ishtar-backlund-dakhil': 'Svensk illustratør og visuell kunstner som maler for hånd, utdannet ved Konstfack i Stockholm.',
+          'corey-hart': "Oslo-basert fotograf som fremkaller filmen selv. Bekker, sauer og snødekte furuer i Balestrand og på Norefjell.",
           'markus-naarttijarvi': 'Dokumentarfotograf fra Umeå, med langsiktige prosjekter om industri, natur og kultur i Nord-Sverige.',
           'patrik-wennerlund': 'Art director og fotograf fra Borås, med bilder som finner stille dramatikk i tåke, storm og den svenske vestkysten.',
           'emma-iben': 'Illustratør, grafisk designer og motion designer fra København, med melodramatiske, humoristiske tegninger som formidler følelsesmessige opplevelser.',
@@ -927,6 +928,10 @@ export const no = {
       location: 'Stockholm, Sverige',
       bio: 'Ishtar Bäcklund Dakhil er en svensk illustratør og visuell kunstner med en MFA i visuell kommunikasjon fra Konstfack. Bildebøkene hennes er utgitt av Natur och Kultur og Seven Stories Press, og har fått en BolognaRagazzi Award og utmerkelsen Best Book fra New York Public Library. Hun leder workshops over hele verden der personlige historier uttrykkes gjennom visuell og fortellende formidling og vokser til kollektivt skapte kunstverk. Originalene hennes er håndmalt i akvarell, naturlige pigmenter og blandet teknikk.',
     },
+    'corey-hart': {
+      location: 'Oslo, Norge',
+      bio: "Corey Hart er en amerikansk fotograf bosatt i Oslo. Han utdannet seg i USA og Tyskland og har fotografert på avsidesliggende steder i Sentral-Asia, Øst-Afrika og Europa. De siste femten årene har han arbeidet i svart-hvitt med eldre mellom- og storformatkameraer. Serien vokste frem gjennom flere år med turer i skogene og langs fjordene rundt Balestrand. Han fremkaller filmen hjemme og skanner negativene selv.",
+    },
     'markus-naarttijarvi': {
       location: 'Umeå, Sverige',
       bio: 'Markus Naarttijärvi er dokumentarfotograf med base i Umeå i Sverige. De langsiktige prosjektene hans følger industri, natur og kultur i Nord-Sverige, med temaer som ensomhet, utholdenhet og tidens gang.',
@@ -957,6 +962,7 @@ export const no = {
     'sia-siamos': 'Tiltrukket av de stille detaljene som sier mest.',
     'mikko-saarainen': 'Han lar detaljene fortsette helt ut i kantene, så tegningene blir lest like mye som sett.',
     'ishtar-backlund-dakhil': 'Bildene hennes beveger seg mellom nøye observerte detaljer og fantasiverdener.',
+    'corey-hart': "Svart-hvitt-fotografier fra norske skoger og fjorder, tatt på film og fremkalt og skannet hjemme i Oslo.",
     'markus-naarttijarvi': 'Langsiktige fotoprosjekter fra Nord-Sverige utforsker ensomhet, utholdenhet og tidens gang.',
     'patrik-wennerlund': 'Fotografiene hans finner stille dramatikk i tåke, storm og den svenske vestkysten.',
     'emma-iben': 'Melodramatiske, humoristiske tegninger som formidler følelsesmessige opplevelser.',
@@ -1020,6 +1026,11 @@ export const no = {
         'Emma Ibens tegninger er melodramatiske og humoristiske, og de formidler følelsesmessige opplevelser gjennom gjentakende motiver som vanskelige kropper, unormale størrelser og floker. I [Fitting in](/no/product/fitting-in) er en figur i kjole bygget av en floke av kropper mot et felt av rosa; i [Pressure](/no/product/pressure) har en person en veldig stor klesklype på hodet.',
       para2:
         'Samlingen består av fire illustrasjoner av Emma Iben. [Precautions](/no/product/precautions) får deg til å stille spørsmål ved uskylden til et marsvin i et piggete halsbånd, og [Good conversation](/no/product/good-conversation) tar for seg hvordan ukonstruktiv kommunikasjon føles, med to anstrengte ansikter stablet til en åtter på en klar gul bunn.',
+    },
+    'corey-hart': {
+      heading: "Vann, stein og vinterlys",
+      para1: "I [Bridges](/no/product/bridges) går en smal gangbro over strykene nedenfor en skogkledd li. Hart vendte tilbake til Balestrand med et Mamiya-kamera i kvadratformat og fotograferte fossen i [Spring Rush II](/no/product/spring-rush-ii). Sammen fører bildene blikket fra dalsiden til vannet som deler seg rundt en enkelt stein.",
+      para2: "I [Sheep Stare](/no/product/sheep-stare) ser én sau rett mot kameraet mens de andre beiter i det mørke gresset. To år senere fotograferte Hart furutrær i snøen på Norefjell. [Harvest](/no/product/harvest) er det lyseste bildet i serien. De fjerneste trærne går nesten i ett med himmelen.",
     },
     'markus-naarttijarvi': {
       heading: 'Lys, vann og stille steder',
@@ -1427,6 +1438,18 @@ export const no = {
     'surfer-with-orange-sun': {
       description:
         "En surfer balanserer over en turkis bølge med en klar oransje sol bak seg i denne illustrasjonen av Ishtar Bäcklund Dakhil. Utstrakte armer og et bøyd kne gir figuren en lett, balansert bevegelse. Mørke klær danner en tydelig form mot solen, mens hvitt skum bryter over den nedre delen av bildet. Et trykk av Ishtars håndmalte original.",
+    },
+    'bridges': {
+      description: "Bridges ble tatt tre år før Spring Rush II og er et tidligere fotografi fra Harts arbeid rundt Balestrand. Gangbroen er et lite spor etter hvordan mennesker beveger seg i et landskap som ellers er formet av vann og stein.\n\nFotografert i Balestrand i 2019 med et Intrepid 4×5 på Ilford FP4+ 125-film.",
+    },
+    'sheep-stare': {
+      description: "Sheep Stare ble tatt i Balestrand samme år som Spring Rush II. Her ser én sau rett inn i kameraet, og det direkte blikket gir bildet nærheten til et portrett.\n\nFotografert i Balestrand i 2022 med et Mamiya C220 på Ilford FP4+ 125-film.",
+    },
+    'spring-rush-ii': {
+      description: "Spring Rush II er del av en serie Corey Hart arbeidet med over flere år rundt Balestrand. Hart lar fjellveggene på begge sider av gjelet være synlige, slik at vi får en følelse av fossens størrelse.\n\nFotografert i Balestrand i 2022 med et Mamiya C220 på Ilford FP4+ 125-film.",
+    },
+    'harvest': {
+      description: "Harvest er tatt på Norefjell og er det lyseste av de fire fotografiene. Snøen og disen demper toneforskjellene, slik at avstanden mellom furutrærne gir bildet dybde.\n\nFotografert på Norefjell i 2024 med et Mamiya C220 på Ilford HP5+ 400-film.",
     },
     'through-the-willows': {
       description:
