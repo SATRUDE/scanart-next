@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { Cart } from '@/components/Cart';
 import { CartProvider } from '@/contexts/CartContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/contexts/CartContext';
-import { sampleDeliveryGuide } from './delivery-guide-sample';
 
 function CartWithToggle() {
   const { toggleCart, addToCart } = useCart();
@@ -24,7 +24,7 @@ function CartWithToggle() {
     <div className="p-8 space-x-4">
       <Button onClick={addSampleItem}>Add Item to Cart</Button>
       <Button variant="outline" onClick={toggleCart}>Open Cart</Button>
-      <Cart deliveryGuide={sampleDeliveryGuide} />
+      <Cart />
     </div>
   );
 }
@@ -49,4 +49,40 @@ export default meta;
 
 export const Default: StoryObj = {
   render: () => <CartWithToggle />,
+};
+
+export const DeliveryOnOpen: StoryObj = {
+  render: () => <CartWithToggle />,
+  beforeEach: () => {
+    const saved = localStorage.getItem('scanart-cart');
+    localStorage.removeItem('scanart-cart');
+    return () => {
+      if (saved === null) localStorage.removeItem('scanart-cart');
+      else localStorage.setItem('scanart-cart', saved);
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const original = window.fetch;
+    const quotes: string[] = [];
+    window.fetch = async (url, init) => {
+      if (url !== '/api/order-quote') return original(url, init);
+      quotes.push(String(init?.body));
+      return Response.json({ shipping: 5.99 });
+    };
+    try {
+      await userEvent.click(canvas.getByText('Add Item to Cart'));
+      await new Promise(resolve => setTimeout(resolve, 250));
+      await expect(quotes).toHaveLength(0);
+      await userEvent.click(canvas.getByText('Open Cart'));
+      await expect(await page.findByText('Calculated at checkout')).toBeVisible();
+      await expect(await page.findByText(/Estimated delivery to/)).toBeVisible();
+      await expect(quotes).toHaveLength(1);
+      await expect(JSON.parse(quotes[0]).items).toMatchObject([{ slug: 'eltsjoen', quantity: 1, size: 'A3' }]);
+      await userEvent.click(page.getByText('Close'));
+    } finally {
+      window.fetch = original;
+    }
+  },
 };

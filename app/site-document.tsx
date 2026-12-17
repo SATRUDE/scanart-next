@@ -8,7 +8,6 @@ import { ScrollDepth } from '@/components/ScrollDepth';
 import { getShopProducts as getAllProducts } from '@/lib/products';
 import { buildSearchIndex } from '@/lib/search-index';
 import { availableCategoryLandings } from '@/lib/categories';
-import { getDeliveryGuide } from '@/lib/server/delivery-guide';
 import { BASE_URL, SITE_NAME } from '@/lib/site';
 import { NOTRACK_SCRIPT } from '@/lib/notrack-script';
 import Script from 'next/script';
@@ -53,9 +52,6 @@ export async function SiteDocument({
   // page's language (prints, artists, stories). Built here, where the
   // language is known, so the pages stay static.
   const search = await buildSearchIndex(lang);
-  // The basket panel's delivery guide, from the store checkout charges from.
-  // Read here for the same reason: the pages stay static.
-  const deliveryGuide = await getDeliveryGuide();
 
   return (
     <html lang={lang} className={`${serif.variable} ${sans.variable}`}>
@@ -81,7 +77,7 @@ export async function SiteDocument({
                 nothing on /no pages, after dismissal, or for everyone else. */}
             <Header categories={categories} search={search} />
             <main>{children}</main>
-            <Cart deliveryGuide={deliveryGuide} />
+            <Cart />
           </div>
           {/* The copyright year is resolved here, in the server layout, so the
               footer never carries a hand-written year. It is fixed at build,

@@ -5,13 +5,13 @@ import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useCart } from '@/contexts/CartContext';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type Currency } from '@/contexts/LanguageContext';
 import { basketStrings, chromeAria, isNoPath } from '@/lib/i18n';
 import { SmartImage } from '@/components/SmartImage';
 import { warmImage } from '@/lib/warm-image';
 import { getProductPrices, formatDisplayPrice } from '@/lib/pricing';
 import { getFramePrice } from '@/config/frame';
-import { deliveryGuideLine, type DeliveryGuide } from '@/lib/delivery-guide';
+import { formatDeliveryPrice } from '@/lib/delivery-guide';
 import {
   amountToFreeDelivery,
   formatFreeDeliveryAmount,
@@ -24,7 +24,7 @@ import { trackAdvertisingCheckoutStarted } from '@/lib/commerce-measurement';
 import { printImageAlt } from '@/lib/product-image-alt';
 import { Button, Hairline } from '@/components/v2/ui';
 import { useSalePromotion } from '@/contexts/SalePromotionContext';
-import { saleDiscount, salePrice, salePromotionStrings } from '@/lib/sale-promotion';
+import { SALE_CODE, saleDiscount, salePrice, salePromotionStrings } from '@/lib/sale-promotion';
 import { SaleAmount } from '@/components/v2/product/LocalPrice';
 
 /** '50x70cm' → '50 × 70 cm' (as PrintCard's sizeLabel). */
@@ -43,13 +43,8 @@ function sizeLabel(size: string): string {
  * totals in the buyer's currency. This file only draws it, and keeps the
  * funnel events it always fired (cart-open, remove-from-cart, checkout).
  * Checkout follows the page's language: /no/checkout from the Norwegian tree.
- *
- * The delivery guide under the subtotal is the store's own "from" prices
- * (lib/server/delivery-guide.ts, via app/site-document.tsx), in the buyer's
- * currency, so it can never disagree with what checkout charges. Checkout
- * then shows the exact amount for the basket and address.
  */
-export const Cart: React.FC<{ deliveryGuide: DeliveryGuide }> = ({ deliveryGuide }) => {
+export const Cart: React.FC = () => {
   const { state, removeFromCart, updateQuantity, closeCart, getTotalPriceInCurrency, getTotalItems } = useCart();
   const { selectedCountry, euroCountry } = useLanguage();
   const locale = isNoPath(usePathname() || '/') ? 'no' : 'en';
@@ -95,6 +90,20 @@ export const Cart: React.FC<{ deliveryGuide: DeliveryGuide }> = ({ deliveryGuide
   });
   const free = verdict === 'free';
   const awayText = t.freeAway.replace('{amount}', formatFreeDeliveryAmount(amountToFreeDelivery(goods, currency), currency));
+
+  // A currency choice is not a delivery address. Name the example destination
+  // explicitly and don't guess a country for an anonymous euro selection.
+  const countryCode = selectedCountry.code === 'EU' ? euroCountry : selectedCountry.code;
+  const estimateBody = state.isOpen && count > 0 && !free && countryCode
+    ? JSON.stringify({
+        countryCode,
+        currency,
+        items: state.items.map(({ product, size, frame, quantity }) => ({
+          productId: product.id, slug: product.slug, size, frame, quantity,
+        })),
+        discountCode: saleActive ? SALE_CODE : undefined,
+      })
+    : null;
 
   const handleCheckout = () => {
     trackAdvertisingCheckoutStarted();
@@ -236,10 +245,14 @@ export const Cart: React.FC<{ deliveryGuide: DeliveryGuide }> = ({ deliveryGuide
                 </div>
                 {free ? (
                   <p className="type-caption">{t.freeNote}</p>
-                ) : (
-                  <p className="type-caption">
-                    {t.guidePrefix} {deliveryGuideLine(deliveryGuide, currency, t.regions, t.and, locale)}. {t.guideSuffix}
-                  </p>
+                ) : estimateBody && (
+                  <DeliveryEstimate
+                    key={estimateBody}
+                    body={estimateBody}
+                    locale={locale}
+                    country={countryCode}
+                    currency={currency}
+                  />
                 )}
                 {/* Free delivery 492:921: under the threshold, how far off it is,
                     with a 3px line that fills towards it. The sentence is the
@@ -291,3 +304,52 @@ export const Cart: React.FC<{ deliveryGuide: DeliveryGuide }> = ({ deliveryGuide
     </Dialog.Root>
   );
 };
+
+// Keyed by every quote input so an old price cannot flash when the basket
+// changes. The delivery row above always keeps the checkout caveat.
+function DeliveryEstimate({ body, locale, country, currency }: {
+  body: string;
+  locale: 'en' | 'no';
+  country: string;
+  currency: Currency;
+}) {
+  const [amount, setAmount] = React.useState<number | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    // Coalesce quick quantity changes. Checkout still requests its own quote.
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/order-quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const { shipping } = await response.json();
+        if (!controller.signal.aborted && Number.isFinite(shipping) && shipping > 0) {
+          setAmount(shipping);
+        }
+      } catch {
+        // Offline, timed out or closed. The estimate is optional.
+      } finally {
+        clearTimeout(timeout);
+      }
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [body]);
+
+  if (amount === null) return null;
+  const t = basketStrings[locale];
+  const destination = t.regions[country] ?? new Intl.DisplayNames(locale, { type: 'region' }).of(country) ?? country;
+  return (
+    <p className="type-caption">
+      {t.deliveryEstimate.replace('{country}', destination).replace('{amount}', formatDeliveryPrice(amount, currency, locale))}
+    </p>
+  );
+}
