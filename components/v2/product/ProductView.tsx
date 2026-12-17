@@ -93,7 +93,6 @@ export function ProductView({
   outOfStockLabel,
 }: ProductViewProps) {
   const prefix = locale === 'no' ? '/no' : '';
-  const artistName = artist?.name || product.artist || product.brand;
   const artistHref = artist ? `${prefix}/artist/${artist.slug}` : undefined;
   const sizes = Object.entries(product.sizes ?? {})
     .filter(([, available]) => available)
