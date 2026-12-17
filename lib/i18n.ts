@@ -803,9 +803,7 @@ export interface BasketStrings {
   subtotal: string;
   delivery: string;
   deliveryValue: string;
-  guidePrefix: string;
-  /** After the guide line: framed costs more, checkout has the exact amount. */
-  guideSuffix: string;
+  deliveryEstimate: string;
   /** Shipping region code -> name in the guide line. */
   regions: Record<string, string>;
   and: string;
@@ -836,8 +834,7 @@ export const basketStrings: Record<Locale, BasketStrings> = {
     subtotal: 'Subtotal',
     delivery: 'Delivery',
     deliveryValue: 'Calculated at checkout',
-    guidePrefix: 'As a guide, one unframed print from:',
-    guideSuffix: 'Framed costs more, and checkout shows the exact amount.',
+    deliveryEstimate: 'Estimated delivery to {country}: {amount}',
     regions: { GB: 'UK', NO: 'Norway', DK: 'Denmark', SE: 'Sweden', US: 'United States', ELSEWHERE: 'rest of world' },
     and: 'and',
     assurance: ['Made to order, produced in 1 to 4 business days', '14 days to change your mind', 'Secure payment by Stripe'],
@@ -861,8 +858,7 @@ export const basketStrings: Record<Locale, BasketStrings> = {
     subtotal: 'Delsum',
     delivery: 'Frakt',
     deliveryValue: 'Beregnes i kassen',
-    guidePrefix: 'Som en pekepinn, ett trykk uten ramme fra:',
-    guideSuffix: 'Med ramme koster det mer, og i kassen ser du nøyaktig beløp.',
+    deliveryEstimate: 'Anslått frakt til {country}: {amount}',
     regions: { GB: 'Storbritannia', NO: 'Norge', DK: 'Danmark', SE: 'Sverige', US: 'USA', ELSEWHERE: 'resten av verden' },
     and: 'og',
     assurance: ['Lages på bestilling, produseres på 1 til 4 virkedager', '14 dagers angrerett', 'Sikker betaling med Stripe'],
